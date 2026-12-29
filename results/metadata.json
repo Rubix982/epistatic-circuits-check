@@ -1,5 +1,5 @@
 {
- "written": "2026-12-30T04:06:54",
+ "written": "2026-12-30T04:10:13",
  "question": "Card E-001: do edges in GPT-2's IOI circuit lose their value when the rest of the circuit changes?",
  "paper": {
   "arxiv": "2612.35760",
@@ -986,6 +986,13 @@
    "kind": "correction",
    "what": "Test 15 outcome and NOTEBOOK said most of the 25 reversals that no longer lower the logit difference where kept had an effect of about zero there. Counted: 10 of 25 change it by less than a fifth of their starting change, 15 raise it. Corrected in place with a note.",
    "source": "EXPECTATIONS.md, NOTEBOOK.md"
+  },
+  {
+   "at": "2026-12-30T04:10",
+   "approx": false,
+   "kind": "build",
+   "what": "Page rebuilt on E-009: new headline (most of the epistasis comes from the loss), new finding 5 (two charts: share of prompts above the full model along the path; each reversal's start effect moved to where it was kept), finding 7 reworded on the crossing check (the first cut of head 10.7 is the swap that lifts each seed level with the full model), E-007's result added to finding 4, results files listed per finding. Census 11 -> 0 terms used before definition; claim audit fixes (on average; 10 of 25, not most). Private draft updated. Repository and Open Concept Lab branch committed locally, not pushed.",
+   "source": "writeup/page/index.html"
   }
  ],
  "documents": [
@@ -1006,6 +1013,12 @@
    "bytes": 37907,
    "sha256": "6f43152af57190e663e0a241554862edb4cd221b8361d80eafc859735dcc40bd",
    "modified": "2026-12-30T04:02:09"
+  },
+  {
+   "path": "README.md",
+   "bytes": 6420,
+   "sha256": "264eb7bba8cc6e3406146a3cefeb03b9f477a406c0bf0d475d13d33bf9d06a59",
+   "modified": "2026-12-30T04:08:00"
   },
   {
    "path": "threads.md",
@@ -1181,9 +1194,9 @@
   },
   {
    "path": "results/events.jsonl",
-   "bytes": 21587,
-   "sha256": "5714ec85b10bfde31e1277266a5a3cca5d85d1cd404ce5ca658ab99b96bdf4d4",
-   "modified": "2026-12-30T04:02:09"
+   "bytes": 22305,
+   "sha256": "6755599efc582ac10431cfb79f3a2471a0d4a2c711beb63b06d46d8066beca0e",
+   "modified": "2026-12-30T04:10:13"
   },
   {
    "path": "results/loss_or_model.json",
@@ -1199,9 +1212,9 @@
   },
   {
    "path": "results/metadata.json",
-   "bytes": 41491,
-   "sha256": "192caf0d21d8491cdb4383b31847d53540cc864658691cbe4c9e3c774c1f3b08",
-   "modified": "2026-12-29T22:19:23"
+   "bytes": 48823,
+   "sha256": "a6a91cdbe26a28606cab278baaa1402e0d1ec70e828aa77d52bd453e18b16c41",
+   "modified": "2026-12-30T04:06:54"
   },
   {
    "path": "results/near_start_split_seed0.json",
