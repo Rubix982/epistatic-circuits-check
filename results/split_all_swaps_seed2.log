@@ -1,0 +1,93 @@
+W1230 02:00:35.722000 88867 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8478.90it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+cached training prompts in 89s
+k= 10 gain +0.0131 = removal +0.0131 + addition -0.0000 | running removal share 0.928 (68s, 21 scored)
+k= 20 gain +0.0084 = removal +0.0060 + addition +0.0027 | running removal share 0.899 (132s, 39 scored)
+k= 30 gain +0.0053 = removal +0.0053 + addition +0.0000 | running removal share 0.883 (194s, 56 scored)
+k= 40 gain +0.0035 = removal +0.0035 + addition -0.0000 | running removal share 0.874 (263s, 76 scored)
+k= 50 gain +0.0034 = removal -0.0017 + addition +0.0057 | running removal share 0.873 (329s, 96 scored)
+k= 60 gain +0.0015 = removal +0.0001 + addition +0.0014 | running removal share 0.868 (391s, 114 scored)
+k= 70 gain +0.0000 = removal +0.0000 + addition +0.0000 | running removal share 0.851 (461s, 134 scored)
+k= 80 gain +0.0000 = removal +0.0000 + addition +0.0000 | running removal share 0.842 (532s, 154 scored)
+k= 90 gain +0.0019 = removal +0.0000 + addition +0.0019 | running removal share 0.840 (604s, 174 scored)
+k=100 gain +0.0000 = removal +0.0000 + addition +0.0000 | running removal share 0.839 (674s, 193 scored)
+k=110 gain +0.0000 = removal +0.0000 + addition -0.0000 | running removal share 0.833 (746s, 213 scored)
+k=120 gain +0.0016 = removal +0.0000 + addition +0.0016 | running removal share 0.827 (810s, 231 scored)
+k=130 gain +0.0013 = removal -0.0059 + addition +0.0042 | running removal share 0.815 (878s, 250 scored)
+k=140 gain +0.0011 = removal +0.0000 + addition +0.0011 | running removal share 0.809 (943s, 268 scored)
+k=150 gain +0.0001 = removal -0.0007 + addition +0.0009 | running removal share 0.791 (1009s, 287 scored)
+k=160 gain +0.0001 = removal -0.0000 + addition +0.0001 | running removal share 0.783 (1075s, 307 scored)
+k=170 gain +0.0006 = removal +0.0000 + addition +0.0006 | running removal share 0.777 (1135s, 324 scored)
+k=180 gain +0.0010 = removal -0.0046 + addition +0.0038 | running removal share 0.769 (1198s, 342 scored)
+k=190 gain +0.0008 = removal +0.0000 + addition +0.0008 | running removal share 0.760 (1261s, 361 scored)
+k=200 gain +0.0001 = removal -0.0000 + addition +0.0001 | running removal share 0.756 (1320s, 379 scored)
+k=206 gain +0.0009 = removal -0.0000 + addition +0.0009 | running removal share 0.755 (1359s, 391 scored)
+{
+ "swaps": 206,
+ "total_gain": 1.7411205768585205,
+ "removal_sum": 1.3148765563964844,
+ "addition_sum": 0.3604390621185303,
+ "interaction_sum": 0.06580495834350586,
+ "removal_share": 0.7551898322681924,
+ "addition_share": 0.20701556624462242,
+ "deletion_driven": 62,
+ "addition_driven": 139,
+ "both": 0,
+ "removal_changes_active": 178,
+ "addition_changes_active": 206,
+ "removal_share_first_50": 0.872956513953992,
+ "removal_share_after_50": -0.14267696599026675,
+ "rebuild_checks": [
+  {
+   "k": 1,
+   "rebuilt": 2.750028371810913,
+   "logged": 2.750028371810913
+  },
+  {
+   "k": 26,
+   "rebuilt": 1.302463173866272,
+   "logged": 1.302463173866272
+  },
+  {
+   "k": 51,
+   "rebuilt": 1.2107975482940674,
+   "logged": 1.2107975482940674
+  },
+  {
+   "k": 76,
+   "rebuilt": 1.1533081531524658,
+   "logged": 1.1533081531524658
+  },
+  {
+   "k": 101,
+   "rebuilt": 1.13233482837677,
+   "logged": 1.13233482837677
+  },
+  {
+   "k": 126,
+   "rebuilt": 1.1019357442855835,
+   "logged": 1.1019357442855835
+  },
+  {
+   "k": 151,
+   "rebuilt": 1.0587140321731567,
+   "logged": 1.0587140321731567
+  },
+  {
+   "k": 176,
+   "rebuilt": 1.0369603633880615,
+   "logged": 1.0369603633880615
+  },
+  {
+   "k": 201,
+   "rebuilt": 1.0121991634368896,
+   "logged": 1.0121991634368896
+  }
+ ],
+ "max_rebuild_gap": 0.0,
+ "evaluations": 391,
+ "cache_hits": 2,
+ "seconds": 1359.2292931079865,
+ "branch": "deletion: removals carry at least two thirds of the gain"
+}

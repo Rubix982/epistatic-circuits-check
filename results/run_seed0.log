@@ -1,0 +1,44 @@
+W1229 10:46:03.840000 66957 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8266.84it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+warm start: 162 edges (B)
+cached 1000 training prompts in 101s
+one circuit scored in 4.31s
+generation 25: loss 1.4003, 24 accepted, 126 circuits scored, 1 cached (444s)
+generation 50: loss 1.3309, 41 accepted, 251 circuits scored, 1 cached (1003s)
+generation 75: loss 1.2879, 55 accepted, 375 circuits scored, 2 cached (1450s)
+generation 100: loss 1.2773, 65 accepted, 500 circuits scored, 2 cached (1902s)
+generation 125: loss 1.2603, 74 accepted, 625 circuits scored, 2 cached (2372s)
+generation 150: loss 1.2380, 84 accepted, 750 circuits scored, 2 cached (3096s)
+generation 175: loss 1.2313, 90 accepted, 875 circuits scored, 2 cached (3604s)
+generation 200: loss 1.2261, 98 accepted, 1000 circuits scored, 2 cached (4083s)
+generation 225: loss 1.2169, 104 accepted, 1125 circuits scored, 2 cached (4547s)
+generation 250: loss 1.1790, 117 accepted, 1249 circuits scored, 3 cached (4941s)
+generation 275: loss 1.1748, 125 accepted, 1374 circuits scored, 3 cached (5325s)
+generation 300: loss 1.1704, 132 accepted, 1498 circuits scored, 4 cached (5728s)
+generation 325: loss 1.1638, 140 accepted, 1623 circuits scored, 4 cached (6128s)
+generation 350: loss 1.1489, 148 accepted, 1748 circuits scored, 4 cached (6543s)
+generation 375: loss 1.1426, 153 accepted, 1872 circuits scored, 5 cached (6926s)
+generation 400: loss 1.1270, 159 accepted, 1997 circuits scored, 5 cached (7396s)
+generation 425: loss 1.1165, 166 accepted, 2122 circuits scored, 5 cached (7821s)
+generation 450: loss 1.1124, 172 accepted, 2247 circuits scored, 5 cached (8356s)
+generation 475: loss 1.1084, 176 accepted, 2370 circuits scored, 7 cached (8737s)
+generation 500: loss 1.0962, 185 accepted, 2495 circuits scored, 7 cached (9134s)
+generation 525: loss 1.0933, 189 accepted, 2620 circuits scored, 7 cached (9532s)
+generation 550: loss 1.0902, 195 accepted, 2745 circuits scored, 7 cached (9943s)
+generation 575: loss 1.0854, 201 accepted, 2870 circuits scored, 7 cached (10356s)
+generation 600: loss 1.0853, 202 accepted, 2994 circuits scored, 8 cached (10785s)
+generation 625: loss 1.0850, 206 accepted, 3119 circuits scored, 8 cached (11221s)
+generation 650: loss 1.0829, 209 accepted, 3244 circuits scored, 8 cached (11656s)
+generation 675: loss 1.0767, 211 accepted, 3369 circuits scored, 8 cached (12088s)
+generation 700: loss 1.0682, 216 accepted, 3494 circuits scored, 8 cached (12525s)
+generation 725: loss 1.0655, 220 accepted, 3619 circuits scored, 8 cached (12975s)
+generation 750: loss 1.0578, 225 accepted, 3744 circuits scored, 8 cached (13408s)
+generation 775: loss 1.0550, 230 accepted, 3869 circuits scored, 8 cached (13843s)
+generation 800: loss 1.0521, 233 accepted, 3994 circuits scored, 8 cached (14273s)
+search done: loss 2.7500 -> 1.0521, 233 accepted
+src/run_card.py:62: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = float(spearmanr([x[i] for i in s], [y[i] for i in s]).statistic)
+replay (1174s): 76 of 233 replayable; 38 reverse sign, 36 beyond 2 SE (0.47368421052631576)
+held out: {'full_mean': 4.109654903411865, 'empty_mean': -2.942507743835449, 'warm_start': {'faithfulness': 0.5253062844276428, 'mae': 3.357132911682129, 'active_edges': 146}, 'final': {'faithfulness': 0.9114459753036499, 'mae': 1.231886625289917, 'active_edges': 159}}
+verdict: holds: at least 10% of replayable accepted mutations strictly reversed

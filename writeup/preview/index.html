@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epistasis writeup looks</title>
+<meta name="claude:search" content="A sample page showing three candidate looks for a research writeup on epistasis in GPT-2 circuits. Each band repeats the same opening and the same interactive scatter chart of replayed circuit swaps, styled as a gel on a lightbox, a geneticist's cross ledger, or a night relief map. The reader picks one look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Figtree:wght@400;500&family=Martian+Mono:wght@400&family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400&family=Kalam:wght@400&family=Courier+Prime&family=Archivo:wght@600&family=Nunito+Sans:opsz,wght@6..12,400&family=Overpass:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;color-scheme:dark;background:#15171b;color:#e6e7ea;font:19px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1500px;margin:0 auto}
+.prose{max-width:70ch}
+.intro{background:#15171b;border-bottom:1px solid #2a2d33}
+.intro h1{font:600 clamp(30px,3.6vw,46px)/1.1 system-ui,sans-serif;margin:0 0 18px}
+.intro p{margin:0 0 10px;font-size:20px}
+.picks{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;padding:0;list-style:none}
+.picks a{display:inline-block;padding:10px 18px;border:1px solid #3a3e46;border-radius:8px;color:#e6e7ea;text-decoration:none;font-size:18px}
+.picks a:focus-visible,.picks a:hover{border-color:#e6e7ea}
+
+.look .tag{font-size:17px;margin:0 0 8px;opacity:.85}
+.look .tag b{font-weight:600}
+.look .how{font-size:17px;margin:0 0 34px;max-width:78ch;opacity:.8}
+.look h2{margin:0 0 20px;line-height:1.08;font-size:clamp(34px,4.2vw,56px)}
+.look .lead{font-size:21px;margin:0 0 36px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin:0 0 56px}
+.figs div{padding-top:14px;border-top:2px solid var(--rule)}
+.figs b{display:block;font-size:clamp(34px,3.6vw,46px);line-height:1.1;font-weight:inherit;margin-bottom:8px;color:var(--hi)}
+.figs span{font-size:17px;line-height:1.5;display:block;opacity:.88}
+.look h3{font-size:clamp(22px,2.2vw,28px);line-height:1.25;margin:0 0 14px;font-weight:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 10px;padding:0;list-style:none;font-size:16px}
+.legend li{display:flex;align-items:center;gap:10px}
+.legend svg{flex:none}
+.plotbox{width:100%;border-radius:10px;background:var(--plot);padding:8px 6px}
+svg.plot{display:block;width:100%}
+figcaption{font-size:16px;line-height:1.6;margin-top:16px;max-width:80ch;opacity:.85}
+figure{margin:0}
+
+#A{--rule:#2b3140;--hi:#f2f4f8;--plot:#080a0e;background:#0c0e13;color:#e6e9f0;font-family:Figtree,system-ui,sans-serif}
+#A h2{font-family:Sora,system-ui,sans-serif;font-weight:600}
+#A h3,#A .figs b{font-family:Sora,system-ui,sans-serif;font-weight:600}
+#A .tag,#A .legend,#A figcaption{font-family:Figtree,system-ui,sans-serif}
+
+#B{--rule:#b8574f;--hi:#f3ecdc;--plot:#1a1f23;background:#1f2428;color:#ece6d6;font-family:"Source Serif 4",Georgia,serif}
+#B h2,#B h3,#B .figs b{font-family:"Special Elite","Courier Prime",monospace;font-weight:400}
+#B .legend,#B .tag{font-family:"Courier Prime",monospace}
+
+#C{--rule:#2f5a52;--hi:#eef4ef;--plot:#0c1918;background:#10201f;color:#e4ece6;font-family:"Nunito Sans",system-ui,sans-serif}
+#C h2,#C h3,#C .figs b{font-family:Archivo,system-ui,sans-serif;font-weight:600}
+#C .legend,#C .tag{font-family:Overpass,system-ui,sans-serif;font-weight:500}
+
+#tip{position:fixed;z-index:9;pointer-events:none;background:#f4f5f7;color:#111;font:15px/1.5 system-ui,sans-serif;padding:10px 12px;border-radius:8px;max-width:320px;display:none;box-shadow:0 6px 24px #0008}
+#tip b{font-weight:600}
+
+.data{background:#15171b}
+details summary{cursor:pointer;font-size:19px;padding:10px 0}
+details summary:focus-visible{outline:2px solid #e6e7ea;outline-offset:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;width:100%;min-width:760px}
+th,td{text-align:left;padding:6px 12px;border-bottom:1px solid #2a2d33;vertical-align:top}
+th{font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{font-size:16px;opacity:.75;margin-top:14px}
+</style>
+</head>
+<body>
+
+<section class="band intro">
+  <div class="wrap prose">
+    <h1>Three looks for the GPT-2 epistasis writeup</h1>
+    <p>This is one sample page. The three bands below show the same opening and the same chart, built from seed 0 of our run, each in a different look. All you have to do is pick one: A, B or C.</p>
+    <p>Hover any mark on a chart to see that swap's numbers.</p>
+    <ul class="picks"><li><a href="#A">A · Gel on a lightbox</a></li><li><a href="#B">B · Cross ledger</a></li><li><a href="#C">C · Relief map at night</a></li></ul>
+  </div>
+</section>
+
+<section class="band look" id="A">
+  <div class="wrap">
+    <p class="tag"><b>Look A: Gel on a lightbox</b></p>
+    <p class="how">A gel photographed on a lightbox shows bands of light on a black ground, read against a ladder of known sizes. Here each swap is a glowing band, and the chart's scale is drawn as a ladder beside it.</p>
+    <h2>An edge GPT-2's circuit needs at the start can be useless 18 swaps later</h2>
+    <p class="lead prose">We ran the paper's search on GPT-2 small and replayed every swap it kept on the circuit it started from. 36 of the 76 that could be replayed made that circuit worse by more than two standard errors. In the paper's own model, Qwen, it was 24 of 167.</p>
+    <div class="figs">
+      <div><b>47%</b><span>of replayable swaps reverse (36 of 76). The paper's Qwen: 14%.</span></div>
+      <div><b>0.525 → 0.911</b><span>held-out faithfulness, start to end of the search. The paper: 0.53 → 0.92.</span></div>
+      <div><b>31 of 36</b><span>reversals are deletions: taking the edge out does the damage at the start.</span></div>
+    </div>
+    <figure>
+      <h3>Swaps that helped where the search made them, replayed at the start: 38 of 76 make it worse, 36 by more than two standard errors</h3>
+      <ul class="legend" data-look="A"></ul>
+      <div class="plotbox"><svg class="plot" data-look="A" role="img" aria-label="Scatter of 76 replayed swaps: effect where made against effect on the starting circuit"></svg></div>
+      <figcaption>Each band is one of the 76 swaps that can be replayed on the starting circuit. Across: its effect where the search made it. Up: its effect on the starting circuit. Bands below the zero line helped where they were made and hurt at the start. Swap 19 is the title's example: taking out that edge costs the starting circuit 0.373 and gains 0.0066 where the search did it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band look" id="B">
+  <div class="wrap">
+    <p class="tag"><b>Look B: Cross ledger</b></p>
+    <p class="how">A geneticist's cross ledger: dark record cards ruled in blue, entries typed, notes added by hand in the margin. Here each swap is an ink mark on the ruled card, in blue ink, iron-gall brown or red-violet, and the notes are handwritten.</p>
+    <h2>An edge GPT-2's circuit needs at the start can be useless 18 swaps later</h2>
+    <p class="lead prose">We ran the paper's search on GPT-2 small and replayed every swap it kept on the circuit it started from. 36 of the 76 that could be replayed made that circuit worse by more than two standard errors. In the paper's own model, Qwen, it was 24 of 167.</p>
+    <div class="figs">
+      <div><b>47%</b><span>of replayable swaps reverse (36 of 76). The paper's Qwen: 14%.</span></div>
+      <div><b>0.525 → 0.911</b><span>held-out faithfulness, start to end of the search. The paper: 0.53 → 0.92.</span></div>
+      <div><b>31 of 36</b><span>reversals are deletions: taking the edge out does the damage at the start.</span></div>
+    </div>
+    <figure>
+      <h3>Swaps that helped where the search made them, replayed at the start: 38 of 76 make it worse, 36 by more than two standard errors</h3>
+      <ul class="legend" data-look="B"></ul>
+      <div class="plotbox"><svg class="plot" data-look="B" role="img" aria-label="Scatter of 76 replayed swaps: effect where made against effect on the starting circuit"></svg></div>
+      <figcaption>Each mark is one of the 76 swaps that can be replayed on the starting circuit. Across: its effect where the search made it. Up: its effect on the starting circuit. Marks below the zero line helped where they were made and hurt at the start. Swap 19 is the title's example: taking out that edge costs the starting circuit 0.373 and gains 0.0066 where the search did it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band look" id="C">
+  <div class="wrap">
+    <p class="tag"><b>Look C: Relief map at night</b></p>
+    <p class="how">A surveyor's relief map: contour lines, survey marks and a scale on every sheet. Here each swap is a survey mark, and the zone where a swap's two effects agree within a factor of two is shaded like a contour band.</p>
+    <h2>An edge GPT-2's circuit needs at the start can be useless 18 swaps later</h2>
+    <p class="lead prose">We ran the paper's search on GPT-2 small and replayed every swap it kept on the circuit it started from. 36 of the 76 that could be replayed made that circuit worse by more than two standard errors. In the paper's own model, Qwen, it was 24 of 167.</p>
+    <div class="figs">
+      <div><b>47%</b><span>of replayable swaps reverse (36 of 76). The paper's Qwen: 14%.</span></div>
+      <div><b>0.525 → 0.911</b><span>held-out faithfulness, start to end of the search. The paper: 0.53 → 0.92.</span></div>
+      <div><b>31 of 36</b><span>reversals are deletions: taking the edge out does the damage at the start.</span></div>
+    </div>
+    <figure>
+      <h3>Swaps that helped where the search made them, replayed at the start: 38 of 76 make it worse, 36 by more than two standard errors</h3>
+      <ul class="legend" data-look="C"></ul>
+      <div class="plotbox"><svg class="plot" data-look="C" role="img" aria-label="Scatter of 76 replayed swaps: effect where made against effect on the starting circuit"></svg></div>
+      <figcaption>Each survey mark is one of the 76 swaps that can be replayed on the starting circuit. Across: its effect where the search made it. Up: its effect on the starting circuit. Marks below the zero line helped where they were made and hurt at the start. Swap 19 is the title's example: taking out that edge costs the starting circuit 0.373 and gains 0.0066 where the search did it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band data">
+  <div class="wrap">
+    <details>
+      <summary>The 76 replayed swaps behind the charts</summary>
+      <div class="scroll"><table id="tbl"><thead><tr><th>Swap</th><th>Generation</th><th>Effect where made</th><th>Effect at the start</th><th>± standard error</th><th>Kind</th><th>Edges removed</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <p class="foot">Effects are drops in the paper's loss on 1,000 training prompts; positive helps. Seed 0 only; seeds 1 and 2 are running. The paper's numbers are from its Section 6.1 (Qwen-2.5 IOI at 0.1%) and Tables 5 and 6 (GPT-2 IOI at 0.5%).</p>
+  </div>
+</section>
+
+<div id="tip" role="status"></div>
+
+<script>
+{
+const DATA = {"points": [{"k": 1, "gen": 1, "kept": 0.17367053031921387, "start": 0.17367035150527954, "se": 0.004917431157082319, "kind": "close", "strict": false, "same": true, "removed": ["9.6 → 10.2 query", "10.1 → 11.10 query"]}, {"k": 2, "gen": 2, "kept": 0.05191850662231445, "start": 0.05552826076745987, "se": 0.0030464811716228724, "kind": "close", "strict": false, "same": true, "removed": ["9.9 → 10.0 query"]}, {"k": 3, "gen": 3, "kept": 0.05531144142150879, "start": 0.04332777485251427, "se": 0.0021585559006780386, "kind": "close", "strict": false, "same": true, "removed": ["9.6 → 10.1 query"]}, {"k": 4, "gen": 4, "kept": 0.048790931701660156, "start": -0.004399550147354603, "se": 0.004298948682844639, "kind": "sign", "strict": false, "same": true, "removed": ["5.5 → m6"]}, {"k": 5, "gen": 5, "kept": 0.11141085624694824, "start": 0.11831570416688919, "se": 0.00545641640201211, "kind": "close", "strict": false, "same": true, "removed": ["9.9 → 11.6 query"]}, {"k": 6, "gen": 6, "kept": 0.07476139068603516, "start": 0.0998760461807251, "se": 0.004754581023007631, "kind": "close", "strict": false, "same": true, "removed": ["10.10 → 11.6 query"]}, {"k": 7, "gen": 7, "kept": 0.5547683238983154, "start": 1.2191697359085083, "se": 0.04350411519408226, "kind": "magnitude", "strict": false, "same": true, "removed": ["10.7 → output", "8.10 → 10.6 query"]}, {"k": 8, "gen": 8, "kept": 0.10162222385406494, "start": -0.18921016156673431, "se": 0.007240581326186657, "kind": "sign", "strict": true, "same": true, "removed": ["0.1 → 6.9 query"]}, {"k": 9, "gen": 9, "kept": 0.028887629508972168, "start": 0.9980745911598206, "se": 0.030046498402953148, "kind": "magnitude", "strict": false, "same": false, "removed": ["9.9 → 10.7 query"]}, {"k": 10, "gen": 10, "kept": 0.009239792823791504, "start": 0.12772154808044434, "se": 0.009849176742136478, "kind": "magnitude", "strict": false, "same": true, "removed": ["input → 0.1 query", "9.9 → 10.2 query"]}, {"k": 11, "gen": 11, "kept": 0.02100086212158203, "start": -0.045038364827632904, "se": 0.005510204005986452, "kind": "sign", "strict": true, "same": true, "removed": ["8.10 → 10.7 query", "8.6 → 11.6 query"]}, {"k": 12, "gen": 12, "kept": 0.008922576904296875, "start": 0.026023395359516144, "se": 0.005832422059029341, "kind": "magnitude", "strict": false, "same": true, "removed": ["m0 → 8.6 value"]}, {"k": 13, "gen": 13, "kept": 0.0034286975860595703, "start": -0.0783085748553276, "se": 0.0036008863244205713, "kind": "sign", "strict": true, "same": false, "removed": ["m2 → 5.9 query"]}, {"k": 14, "gen": 14, "kept": 0.021080493927001953, "start": -0.02187521569430828, "se": 0.00462814886122942, "kind": "sign", "strict": true, "same": false, "removed": ["m3 → 5.9 query"]}, {"k": 17, "gen": 17, "kept": 0.005152583122253418, "start": -0.017046436667442322, "se": 0.005953436251729727, "kind": "sign", "strict": true, "same": true, "removed": ["8.6 → 10.1 query", "9.6 → 10.0 query"]}, {"k": 18, "gen": 19, "kept": 0.007416844367980957, "start": 0.30140674114227295, "se": 0.010519844479858875, "kind": "magnitude", "strict": false, "same": true, "removed": ["11.2 → output"]}, {"k": 19, "gen": 20, "kept": 0.006556391716003418, "start": -0.37280791997909546, "se": 0.011456146836280823, "kind": "sign", "strict": true, "same": false, "removed": ["10.1 → output"]}, {"k": 20, "gen": 21, "kept": 0.017589569091796875, "start": 0.011740251444280148, "se": 0.005690293852239847, "kind": "close", "strict": false, "same": true, "removed": ["8.6 → 10.6 query", "10.0 → 11.10 query"]}, {"k": 21, "gen": 22, "kept": 0.017922401428222656, "start": -0.02941940724849701, "se": 0.00858011469244957, "kind": "sign", "strict": true, "same": true, "removed": ["7.3 → 11.6 query", "3.0 → m3"]}, {"k": 22, "gen": 23, "kept": 0.0032498836517333984, "start": -0.2842090427875519, "se": 0.008291592821478844, "kind": "sign", "strict": true, "same": true, "removed": ["m0 → 10.7 value"]}, {"k": 23, "gen": 24, "kept": 0.0041092634201049805, "start": -0.04576151818037033, "se": 0.0017222445458173752, "kind": "sign", "strict": true, "same": true, "removed": ["6.9 → 7.1 query"]}, {"k": 24, "gen": 25, "kept": 0.00540924072265625, "start": -0.07431411743164062, "se": 0.004227954428642988, "kind": "sign", "strict": true, "same": false, "removed": ["7.9 → 8.10 query", "8.10 → 11.2 query"]}, {"k": 25, "gen": 26, "kept": 0.006676197052001953, "start": 0.08874456584453583, "se": 0.0030733023304492235, "kind": "magnitude", "strict": false, "same": true, "removed": ["8.10 → 11.10 query"]}, {"k": 26, "gen": 28, "kept": 0.0047408342361450195, "start": 0.0344756618142128, "se": 0.0014851005980744958, "kind": "magnitude", "strict": false, "same": false, "removed": ["7.9 → 11.10 query"]}, {"k": 27, "gen": 30, "kept": 0.0026143789291381836, "start": -0.022805105894804, "se": 0.004736970644444227, "kind": "sign", "strict": true, "same": false, "removed": ["m2 → m4"]}, {"k": 28, "gen": 31, "kept": 0.016045570373535156, "start": -0.03635184094309807, "se": 0.0014897814253345132, "kind": "sign", "strict": true, "same": true, "removed": ["7.3 → 9.9 query"]}, {"k": 29, "gen": 32, "kept": 0.0070760250091552734, "start": 0.04544738680124283, "se": 0.0018865042366087437, "kind": "magnitude", "strict": false, "same": false, "removed": ["4.3 → 7.3 value"]}, {"k": 32, "gen": 35, "kept": 0.0013431310653686523, "start": -0.05687176436185837, "se": 0.0016434018034487963, "kind": "sign", "strict": true, "same": false, "removed": ["5.8 → m5"]}, {"k": 34, "gen": 41, "kept": 0.004708528518676758, "start": -0.05228657275438309, "se": 0.0018204982625320554, "kind": "sign", "strict": true, "same": false, "removed": ["7.1 → 8.6 value"]}, {"k": 36, "gen": 43, "kept": 0.002690434455871582, "start": -0.0066106850281357765, "se": 0.0009229137795045972, "kind": "sign", "strict": true, "same": false, "removed": ["7.3 → output", "m5 → 8.10 value"]}, {"k": 38, "gen": 45, "kept": 0.0016176700592041016, "start": -0.047005847096443176, "se": 0.0018538658041507006, "kind": "sign", "strict": true, "same": false, "removed": ["3.0 → 7.3 value"]}, {"k": 41, "gen": 50, "kept": 0.004335284233093262, "start": 0.01647369936108589, "se": 0.0006629546405747533, "kind": "magnitude", "strict": false, "same": false, "removed": ["5.5 → 6.6 value"]}, {"k": 44, "gen": 53, "kept": 0.004930257797241211, "start": 0.04215602949261665, "se": 0.0025272758211940527, "kind": "magnitude", "strict": false, "same": true, "removed": ["m6 → 8.10 value"]}, {"k": 46, "gen": 55, "kept": 3.707408905029297e-05, "start": 0.00013687080354429781, "se": 0.0021493653766810894, "kind": "magnitude", "strict": false, "same": false, "removed": ["m9 → output"]}, {"k": 47, "gen": 56, "kept": 0.0039517879486083984, "start": -0.04932846128940582, "se": 0.00229809433221817, "kind": "sign", "strict": true, "same": true, "removed": ["7.3 → 8.10 query", "5.5 → 7.3 value"]}, {"k": 48, "gen": 57, "kept": 0.008034825325012207, "start": 0.06698743999004364, "se": 0.0029341191984713078, "kind": "magnitude", "strict": false, "same": true, "removed": ["m0 → 11.6 value"]}, {"k": 49, "gen": 58, "kept": 0.00044977664947509766, "start": 0.06672081351280212, "se": 0.0019045149674639106, "kind": "magnitude", "strict": false, "same": false, "removed": ["10.6 → 11.10 query", "m7 → 8.6 value"]}, {"k": 52, "gen": 64, "kept": 0.0016562938690185547, "start": 0.02136738784611225, "se": 0.0016665708972141147, "kind": "magnitude", "strict": false, "same": false, "removed": ["6.9 → m6"]}, {"k": 53, "gen": 65, "kept": 0.0041980743408203125, "start": -0.08509629964828491, "se": 0.0031435464043170214, "kind": "sign", "strict": true, "same": false, "removed": ["7.9 → 10.1 query"]}, {"k": 54, "gen": 71, "kept": 0.002255678176879883, "start": -0.02187521569430828, "se": 0.00462814886122942, "kind": "sign", "strict": true, "same": false, "removed": ["m3 → 5.9 query"]}, {"k": 56, "gen": 76, "kept": 4.792213439941406e-05, "start": 0.07142764329910278, "se": 0.0036230916157364845, "kind": "magnitude", "strict": false, "same": false, "removed": ["m0 → 11.2 value"]}, {"k": 58, "gen": 82, "kept": 0.0022683143615722656, "start": -0.017854079604148865, "se": 0.0010696755489334464, "kind": "sign", "strict": true, "same": false, "removed": ["7.3 → 11.2 query"]}, {"k": 64, "gen": 95, "kept": 0.0009229183197021484, "start": -0.0003327574231661856, "se": 0.00024271258735097945, "kind": "sign", "strict": false, "same": false, "removed": ["9.0 → output"]}, {"k": 67, "gen": 104, "kept": 0.0020028352737426758, "start": 0.06665565818548203, "se": 0.0018883604789152741, "kind": "magnitude", "strict": false, "same": false, "removed": ["10.6 → 11.10 query"]}, {"k": 81, "gen": 143, "kept": 0.003995180130004883, "start": -0.06283268332481384, "se": 0.0025772741064429283, "kind": "sign", "strict": true, "same": false, "removed": ["7.9 → 11.2 query"]}, {"k": 83, "gen": 146, "kept": 3.075599670410156e-05, "start": -0.0270552895963192, "se": 0.0014385535614565015, "kind": "sign", "strict": true, "same": false, "removed": ["7.3 → 10.0 query"]}, {"k": 86, "gen": 157, "kept": 0.00121307373046875, "start": -0.08309192210435867, "se": 0.006547209341078997, "kind": "sign", "strict": true, "same": false, "removed": ["m0 → m3"]}, {"k": 102, "gen": 214, "kept": 0.001421809196472168, "start": -0.1004181057214737, "se": 0.003477991558611393, "kind": "sign", "strict": true, "same": false, "removed": ["8.6 → 11.2 query"]}, {"k": 104, "gen": 221, "kept": 0.0011070966720581055, "start": -0.0007357030408456922, "se": 0.0001322001771768555, "kind": "sign", "strict": true, "same": true, "removed": ["m9 → 10.7 query"]}, {"k": 112, "gen": 241, "kept": 0.0021088123321533203, "start": -0.0010765008628368378, "se": 0.0003300306270830333, "kind": "sign", "strict": true, "same": false, "removed": ["11.1 → output"]}, {"k": 113, "gen": 244, "kept": 0.00164031982421875, "start": 0.17331822216510773, "se": 0.006344886496663094, "kind": "magnitude", "strict": false, "same": true, "removed": ["m5 → 7.9 value"]}, {"k": 114, "gen": 246, "kept": 0.006339311599731445, "start": -0.11653918027877808, "se": 0.002428906736895442, "kind": "sign", "strict": true, "same": true, "removed": ["3.0 → 7.9 value"]}, {"k": 126, "gen": 280, "kept": 0.0022051334381103516, "start": -0.005217220634222031, "se": 0.0010042684152722359, "kind": "sign", "strict": true, "same": true, "removed": ["8.6 → m8"]}, {"k": 127, "gen": 286, "kept": 5.221366882324219e-05, "start": -0.23654693365097046, "se": 0.007347469683736563, "kind": "sign", "strict": true, "same": false, "removed": ["0.1 → 3.0 query"]}, {"k": 128, "gen": 288, "kept": 0.00054931640625, "start": -0.11893594264984131, "se": 0.005381401162594557, "kind": "sign", "strict": true, "same": false, "removed": ["8.10 → 10.1 query"]}, {"k": 130, "gen": 293, "kept": 0.0008194446563720703, "start": 0.0020758428145200014, "se": 0.0008211990934796631, "kind": "magnitude", "strict": false, "same": false, "removed": ["5.8 → 6.9 query"]}, {"k": 133, "gen": 311, "kept": 4.5299530029296875e-05, "start": -0.37004387378692627, "se": 0.012115965597331524, "kind": "sign", "strict": true, "same": true, "removed": ["m1 → 3.0 query"]}, {"k": 136, "gen": 315, "kept": 0.00044155120849609375, "start": -0.2077559530735016, "se": 0.00771024264395237, "kind": "sign", "strict": true, "same": false, "removed": ["3.0 → 6.9 query"]}, {"k": 137, "gen": 317, "kept": 0.0025246143341064453, "start": 0.05180277302861214, "se": 0.001704595168121159, "kind": "magnitude", "strict": false, "same": false, "removed": ["m6 → 7.9 value"]}, {"k": 140, "gen": 324, "kept": 5.960464477539062e-07, "start": -0.00014824428944848478, "se": 1.1926539627893362e-05, "kind": "sign", "strict": true, "same": true, "removed": ["0.10 → m0"]}, {"k": 149, "gen": 356, "kept": 0.0010714530944824219, "start": 0.057161666452884674, "se": 0.0026997991371899843, "kind": "magnitude", "strict": false, "same": false, "removed": ["5.5 → m6"]}, {"k": 150, "gen": 357, "kept": 0.0032902956008911133, "start": 0.04580394923686981, "se": 0.0018723815446719527, "kind": "magnitude", "strict": false, "same": true, "removed": ["9.6 → 10.10 query"]}, {"k": 152, "gen": 366, "kept": 0.0006487369537353516, "start": -0.12254258990287781, "se": 0.008325904607772827, "kind": "sign", "strict": true, "same": false, "removed": ["m2 → 6.9 query"]}, {"k": 159, "gen": 393, "kept": 0.00030434131622314453, "start": 0.09408419579267502, "se": 0.0027979854494333267, "kind": "magnitude", "strict": false, "same": false, "removed": ["9.6 → 11.2 query"]}, {"k": 162, "gen": 407, "kept": 7.295608520507812e-05, "start": 0.09408016502857208, "se": 0.003846069099381566, "kind": "magnitude", "strict": false, "same": false, "removed": ["9.6 → 10.0 query"]}, {"k": 163, "gen": 414, "kept": 0.0033246278762817383, "start": -0.0617082417011261, "se": 0.003488315735012293, "kind": "sign", "strict": true, "same": false, "removed": ["m2 → 5.9 query"]}, {"k": 171, "gen": 448, "kept": 3.0159950256347656e-05, "start": 0.17654460668563843, "se": 0.00530435424298048, "kind": "magnitude", "strict": false, "same": false, "removed": ["9.9 → 11.2 query"]}, {"k": 175, "gen": 470, "kept": 0.0015848875045776367, "start": 0.02509576454758644, "se": 0.0015748994192108512, "kind": "magnitude", "strict": false, "same": false, "removed": ["6.9 → m6"]}, {"k": 179, "gen": 484, "kept": 0.004537820816040039, "start": 0.030210593715310097, "se": 0.0025610404554754496, "kind": "magnitude", "strict": false, "same": false, "removed": ["input → 0.5 query"]}, {"k": 185, "gen": 500, "kept": 0.0017774105072021484, "start": 0.039821188896894455, "se": 0.004675367847084999, "kind": "magnitude", "strict": false, "same": false, "removed": ["m0 → 10.7 key"]}, {"k": 192, "gen": 534, "kept": 0.0008344650268554688, "start": 0.09952302277088165, "se": 0.004840734880417585, "kind": "magnitude", "strict": false, "same": false, "removed": ["input → 0.1 value"]}, {"k": 198, "gen": 558, "kept": 0.001190185546875, "start": 0.06868176907300949, "se": 0.0031626729760318995, "kind": "magnitude", "strict": false, "same": false, "removed": ["8.10 → 10.7 query"]}, {"k": 218, "gen": 712, "kept": 0.0010164976119995117, "start": 0.003873806446790695, "se": 0.0015380498953163624, "kind": "magnitude", "strict": false, "same": false, "removed": ["input → 0.4 value"]}, {"k": 222, "gen": 730, "kept": 0.004159092903137207, "start": 0.08732734620571136, "se": 0.004185820464044809, "kind": "magnitude", "strict": false, "same": true, "removed": ["9.9 → 10.10 query"]}, {"k": 227, "gen": 754, "kept": 7.987022399902344e-06, "start": -0.042639829218387604, "se": 0.00789557583630085, "kind": "sign", "strict": true, "same": false, "removed": ["m3 → m4"]}, {"k": 229, "gen": 765, "kept": 0.0010689496994018555, "start": 0.051976967602968216, "se": 0.0021137199364602566, "kind": "magnitude", "strict": false, "same": false, "removed": ["m6 → 7.9 value"]}], "notes": {"7": "swap 7 cuts 10.7 → output", "9": "swap 9 cuts 9.9 → 10.7 query", "19": "swap 19 cuts 10.1 → output"}, "numbers": {"n": 76, "strict": 36, "share": 47, "sign": 38, "close": 6, "magnitude": 32, "paper_strict": 24, "paper_n": 167, "paper_share": 14, "f0": "0.525", "f1": "0.911", "removal_driven": 31, "reversals": 36, "s19_cost": "0.373", "s19_kept": "0.0066"}};
+const P = DATA.points, NOTES = DATA.notes;
+const KIND = {close: "within a factor of two", magnitude: "changed by more than two times", sign: "reversed: hurts at the start"};
+const LOOKS = {
+  A: {c: {close: "#00a888", magnitude: "#338ced", sign: "#e76624"}, bg: "#080a0e", grid: "#1c2230", zero: "#5b6478", ink: "#c9ced9", mark: "band", lab: "'Martian Mono', ui-monospace, monospace", note: "'Martian Mono', ui-monospace, monospace"},
+  B: {c: {close: "#3f86e0", magnitude: "#c98a2b", sign: "#d9558f"}, bg: "#1a1f23", grid: "#2c3c50", zero: "#b8574f", ink: "#d8d1c0", mark: "dot", lab: "'Courier Prime', monospace", note: "Kalam, cursive"},
+  C: {c: {close: "#338ced", magnitude: "#c98a2b", sign: "#e24d8b"}, bg: "#0c1918", grid: "#1d3532", zero: "#6f8f86", ink: "#cfdad4", mark: "tri", lab: "Overpass, system-ui, sans-serif", note: "Overpass, system-ui, sans-serif"}
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const sym = v => Math.sign(v) * Math.log10(1 + Math.abs(v) / 0.001);
+const num = v => String(v).replace("-", "−");
+const sgn = (v, d) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+const XT = [0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3];
+const YT = [-0.3, -0.1, -0.03, -0.01, 0, 0.01, 0.03, 0.1, 0.3, 1];
+
+function shape(kind, x, y, col, hollow, look, bg) {
+  const fill = hollow ? "none" : col, st = hollow ? col : bg, sw = hollow ? 2 : 1.5;
+  if (look.mark === "band") return `<rect x="${x - 10}" y="${y - 3.5}" width="20" height="7" rx="3.5" fill="${fill}" stroke="${hollow ? col : "none"}" stroke-width="2" filter="url(#glow)"/>`;
+  if (look.mark === "dot") return `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="${st}" stroke-width="${sw}"/>`;
+  return `<path d="M${x},${y - 7}L${x + 6.5},${y + 4.5}L${x - 6.5},${y + 4.5}Z" fill="${fill}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+}
+
+function legend(ul) {
+  const look = LOOKS[ul.dataset.look];
+  const count = k => P.filter(p => p.kind === k).length;
+  ul.innerHTML = ["close", "magnitude", "sign"].map(k => {
+    const sw = `<svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true">${look.mark === "band" ? "" : ""}${shape(k, 13, 10, look.c[k], false, look, look.bg)}</svg>`;
+    return `<li>${sw}${esc(KIND[k])} (${count(k)})</li>`;
+  }).join("") + `<li><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true">${shape("sign", 13, 10, look.c.sign, true, look, look.bg)}</svg>reversed, but within two standard errors</li>`;
+}
+
+function draw(svg) {
+  const look = LOOKS[svg.dataset.look];
+  const W = svg.clientWidth;
+  if (!W) return;
+  const small = W < 560;
+  const H = Math.round(Math.max(small ? 420 : 380, Math.min(620, W * 0.52)));
+  const xt = small ? [0, 0.001, 0.01, 0.1] : XT, yt = small ? [-0.3, -0.03, 0, 0.03, 0.3, 1] : YT;
+  const m = {l: (small ? 50 : 92) + (look.mark === "band" ? (small ? 24 : 30) : 0), r: 12, t: 34, b: 64};
+  const x0 = sym(0), x1 = sym(0.8), y0 = sym(-0.6), y1 = sym(1.7);
+  const X = v => m.l + (sym(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => m.t + (y1 - sym(v)) / (y1 - y0) * (H - m.t - m.b);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
+  let s = `<defs><filter id="glow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  const T = (x, y, t, o = "") => `<text x="${x}" y="${y}" fill="${look.ink}" font-family="${look.lab}" font-size="${small ? 13 : 14}" ${o}>${esc(t)}</text>`;
+
+  if (look.mark === "tri") {
+    const vs = [];
+    for (let i = 0; i <= 60; i++) vs.push(1e-5 * Math.pow(0.8 / 1e-5, i / 60));
+    const up = vs.map(v => `${X(v)},${Y(Math.min(2 * v, 1.7))}`), lo = vs.slice().reverse().map(v => `${X(v)},${Y(v / 2)}`);
+    s += `<polygon points="${up.concat(lo).join(" ")}" fill="#183531"/>`;
+    const ang = Math.atan2(Y(0.3) - Y(0.001), X(0.3) - X(0.001)) * 180 / Math.PI;
+    if (!small) s += T(X(0.004), Y(0.004) + 5, "within a factor of two", `text-anchor="middle" transform="rotate(${ang} ${X(0.004)} ${Y(0.004)})"`);
+  }
+  yt.forEach(t => {
+    const y = Y(t);
+    if (look.mark === "dot") s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${t === 0 ? look.zero : look.grid}" stroke-width="${t === 0 ? 2 : 1}"/>`;
+    else s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${t === 0 ? look.zero : look.grid}" stroke-width="${t === 0 ? 1.5 : 1}" ${look.mark === "tri" && t !== 0 ? 'stroke-dasharray="2 5"' : ""}/>`;
+    if (look.mark === "band") s += `<rect x="${m.l - (small ? 22 : 26)}" y="${y - 2.5}" width="${small ? 14 : 18}" height="5" rx="2.5" fill="#d8dcea" filter="url(#glow)" opacity="${t === 0 ? 1 : 0.75}"/>`;
+    s += T(look.mark === "band" ? m.l - (small ? 26 : 32) : m.l - 8, y + 5, num(t), `text-anchor="end"`);
+  });
+  if (look.mark === "band") s += T(m.l - (small ? 15 : 17), m.t - 14, "ladder", `text-anchor="middle"`);
+  xt.forEach(t => {
+    const x = X(t);
+    s += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${look.grid}" stroke-width="1" ${look.mark === "tri" ? 'stroke-dasharray="2 5"' : ""}/>`;
+    s += T(x, H - m.b + 22, num(t), `text-anchor="middle"`);
+  });
+  if (look.mark === "dot") s += `<line x1="${m.l}" x2="${m.l}" y1="${m.t - 10}" y2="${H - m.b + 6}" stroke="${look.zero}" stroke-width="2"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0.8)}" y2="${Y(0.8)}" stroke="${look.ink}" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.7"/>`;
+  if (!small) {
+    s += T(W - m.r - 6, Y(0.05), "same effect in both places (dashed line)", `font-family="${look.note}" text-anchor="end"`);
+    s += T(m.l + 12, m.t + 4, "↑ helps the starting circuit", `font-family="${look.note}"`);
+    s += T(W - m.r - 6, H - m.b - 12, "↓ hurts the starting circuit", `font-family="${look.note}" text-anchor="end"`);
+  }
+  s += T((m.l + W - m.r) / 2, H - 12, small ? "Effect where made (drop in loss)" : "Effect where the search made the swap (drop in loss)", `text-anchor="middle"`);
+  s += `<text transform="translate(${small ? 13 : 20},${(m.t + H - m.b) / 2}) rotate(-90)" fill="${look.ink}" font-family="${look.lab}" font-size="${small ? 13 : 14}" text-anchor="middle">${small ? "Effect at the start" : "Effect on the starting circuit"}</text>`;
+
+  P.forEach(p => { s += shape(p.kind, X(p.kept), Y(p.start), look.c[p.kind], p.kind === "sign" && !p.strict, look, look.bg); });
+  const place = {7: [-14, 26, "end"], 9: [14, -14, "start"], 19: [14, 5, "start"]};
+  Object.entries(place).forEach(([k, [dx, dy, a]]) => {
+    const p = P.find(q => q.k === +k);
+    if (!p || small) return;
+    s += `<text x="${X(p.kept) + dx}" y="${Y(p.start) + dy}" fill="${look.ink}" font-family="${look.note}" font-size="${look.mark === "dot" ? 17 : 14}" text-anchor="${a}">${esc(NOTES[k])}</text>`;
+  });
+  P.forEach((p, i) => { s += `<circle class="hit" data-i="${i}" cx="${X(p.kept)}" cy="${Y(p.start)}" r="12" fill="transparent" tabindex="0"/>`; });
+  svg.innerHTML = s;
+}
+
+const tip = document.getElementById("tip");
+function show(e, p) {
+  tip.innerHTML = `<b>Swap ${p.k}</b>, generation ${p.gen}<br>where made: ${sgn(p.kept, 4)}<br>at the start: ${sgn(p.start, 4)} ± ${p.se.toFixed(4)}<br>${esc(KIND[p.kind])}${p.kind === "sign" ? (p.strict ? ", beyond 2 SE" : ", within 2 SE") : ""}<br>removed: ${p.removed.map(esc).join("; ")}`;
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  const x = Math.min(e.clientX + 16, innerWidth - r.width - 8), y = Math.min(e.clientY + 16, innerHeight - r.height - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+document.addEventListener("pointerover", e => { const h = e.target.closest && e.target.closest(".hit"); if (h) show(e, P[+h.dataset.i]); });
+document.addEventListener("pointermove", e => { const h = e.target.closest && e.target.closest(".hit"); if (h) show(e, P[+h.dataset.i]); else tip.style.display = "none"; });
+document.addEventListener("focusin", e => { const h = e.target.closest && e.target.closest(".hit"); if (h) { const b = h.getBoundingClientRect(); show({clientX: b.right, clientY: b.bottom}, P[+h.dataset.i]); } });
+document.addEventListener("focusout", () => { tip.style.display = "none"; });
+
+document.querySelectorAll("ul.legend").forEach(legend);
+const svgs = document.querySelectorAll("svg.plot");
+const ro = new ResizeObserver(es => es.forEach(en => draw(en.target)));
+svgs.forEach(sv => { draw(sv); ro.observe(sv); });
+
+document.querySelector("#tbl tbody").innerHTML = P.map(p => `<tr><td class="n">${p.k}</td><td class="n">${p.gen}</td><td class="n">${sgn(p.kept, 4)}</td><td class="n">${sgn(p.start, 4)}</td><td class="n">${p.se.toFixed(4)}</td><td>${esc(KIND[p.kind])}</td><td>${p.removed.map(esc).join("; ")}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

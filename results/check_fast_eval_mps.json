@@ -1,0 +1,42 @@
+{
+ "device": "mps",
+ "prompts": 200,
+ "passed": true,
+ "rows": [
+  {
+   "circuit": "top 32",
+   "max_abs_gap": 2.872943878173828e-05,
+   "mps_seconds": 2.242
+  },
+  {
+   "circuit": "top 162",
+   "max_abs_gap": 3.6716461181640625e-05,
+   "mps_seconds": 1.461
+  },
+  {
+   "circuit": "top 162 mutation 0",
+   "max_abs_gap": 4.2438507080078125e-05,
+   "mps_seconds": 1.406
+  },
+  {
+   "circuit": "top 162 mutation 1",
+   "max_abs_gap": 3.552436828613281e-05,
+   "mps_seconds": 1.364
+  },
+  {
+   "circuit": "top 162 mutation 2",
+   "max_abs_gap": 4.76837158203125e-05,
+   "mps_seconds": 1.378
+  },
+  {
+   "circuit": "top 650",
+   "max_abs_gap": 3.647804260253906e-05,
+   "mps_seconds": 1.491
+  },
+  {
+   "circuit": "top 3249",
+   "max_abs_gap": 3.993511199951172e-05,
+   "mps_seconds": 21.566
+  }
+ ]
+}

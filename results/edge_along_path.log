@@ -1,0 +1,28 @@
+W1230 03:14:25.684000 95857 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8040.79it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+cached training prompts in 106s
+A seed 2 10.7 -> logits     cut at None: 67 points, gain +1.2293 -> -0.1776 (j=206); largest step 5->6 [418s, 134 scored]
+B seed 1 9.9 -> 10.7 query  cut at None: 64 points, gain +0.9487 -> -0.0391 (j=194); largest step 2->3 [811s, 261 scored]
+C seed 0 10.7 -> logits     cut at 7: 7 points, gain +1.2293 -> +0.5271 (j=6); largest step 4->5 [846s, 273 scored]
+C seed 0 9.9 -> 10.7 query  cut at 9: 9 points, gain +0.9487 -> +0.0033 (j=8); largest step 6->7 [878s, 283 scored]
+C seed 1 10.7 -> logits     cut at 3: 3 points, gain +1.2293 -> +1.0931 (j=2); largest step 1->2 [884s, 285 scored]
+C seed 2 9.9 -> 10.7 query  cut at 6: 6 points, gain +0.9487 -> +0.3815 (j=5); largest step 4->5 [900s, 290 scored]
+{
+ "prediction_1_seed2_output": false,
+ "prediction_2_seed1_input": true,
+ "seed2_input_cut": 6,
+ "seed1_output_cut": 3,
+ "A_gain_at_start": 1.2293190956115723,
+ "A_gain_before_cut": 0.3220925033092499,
+ "A_max_gain_after_cut": 0.012931030243635178,
+ "A_in_final": true,
+ "B_gain_at_start": 0.9487236142158508,
+ "B_max_gain_after_cut": -0.013799211010336876,
+ "B_in_final": true,
+ "branch": "neither: report the series",
+ "max_rebuild_gap": 0.0,
+ "evaluations": 290,
+ "cache_hits": 22,
+ "seconds": 899.5871186256409
+}

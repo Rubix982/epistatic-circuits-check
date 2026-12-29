@@ -1,0 +1,1393 @@
+{
+ "written": "2026-12-30T04:06:54",
+ "question": "Card E-001: do edges in GPT-2's IOI circuit lose their value when the rest of the circuit changes?",
+ "paper": {
+  "arxiv": "2612.35760",
+  "title": "Evolutionary Search for Epistatic Circuits in LLMs",
+  "pdf_sha256": "dc7945ec5b3eb8ccee6ccad6902753c9aaeb86b02e97f6ee6ed1461bab5b0213",
+  "code_released": false
+ },
+ "machine": {
+  "cpu": "Apple M2 Pro",
+  "memory_gb": 16,
+  "cores": "12",
+  "macos": "15.6",
+  "python": "3.12.11",
+  "device_used": "cpu (Apple GPU checked exact but slower)"
+ },
+ "packages": {
+  "torch": "2.16.0",
+  "transformer-lens": "3.9.0",
+  "transformers": "5.23.0",
+  "datasets": "5.2.0",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "einops": "0.8.2",
+  "huggingface-hub": "2.8.0",
+  "tokenizers": "0.23.3",
+  "eap": "2.0.0",
+  "MIB-circuit-track": "0.1.0"
+ },
+ "vendored": {
+  "MIB-circuit-track": "b759df34433c9e31043ba9e02908ce0bf20e894f",
+  "EAP-IG": "7af394a5662de8b23ad6154716a0cd3993d447a3",
+  "patches": [
+   {
+    "path": "patches/vendor-eap-ig-device.patch",
+    "bytes": 8992,
+    "sha256": "de53087ca18bc0726e2b481283c09ffcaad2e45f23936c1e38fd3d55e758fd62",
+    "modified": "2026-12-29T10:01:34"
+   }
+  ]
+ },
+ "data": {
+  "dataset": "mib-bench/ioi",
+  "revision": "e5f3468f3af4c0883be35cd3bced8c711c95d286",
+  "splits_used": {
+   "train": 1000,
+   "test": 1000
+  },
+  "counterfactual": "MIB's: second mention of the subject replaced by the indirect object"
+ },
+ "model": {
+  "name": "gpt2-small (TransformerLens HookedTransformer, default weight processing)",
+  "hf_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "edges": 32491,
+  "config_flags": [
+   "use_split_qkv_input",
+   "use_attn_result",
+   "use_hook_mlp_in"
+  ]
+ },
+ "warm_start": {
+  "method": "EAP-IG-inputs",
+  "ablation": "patching",
+  "ig_steps": 5,
+  "prompts": 1000,
+  "batch_size": 20,
+  "selection": "top 162 by |score|, unpruned (B = 162)",
+  "seconds": 1500
+ },
+ "deviations_from_paper": [
+  "Scoring uses our fast scorer (src/fast_eval.py) instead of MIB's evaluate_graph; it matches MIB prompt by prompt to within 3e-5 on 10 circuits (results/check_fast_eval.json).",
+  "CPU instead of a GPU; float32 throughout.",
+  "transformer-lens pinned to 3.9.0 (4.x removed HookedTransformer).",
+  "EAP-IG's hard-coded device='cuda' patched to the model's device (patches/).",
+  "One seed (the paper runs three) and one budget (0.5%); the paper's epistasis analysis used Qwen-2.5-0.5B at 0.1%."
+ ],
+ "checks": {
+  "check_fast_eval.json": {
+   "prompts": 200,
+   "passed": true,
+   "rows": [
+    {
+     "circuit": "empty",
+     "active_edges": 0,
+     "nodes": 0,
+     "mib_mean": -2.05649,
+     "fast_mean": -2.05649,
+     "max_abs_gap": 2.2649765014648438e-05,
+     "mib_seconds": 23.57,
+     "fast_seconds": 0.051
+    },
+    {
+     "circuit": "EAP-IG top 32",
+     "active_edges": 20,
+     "nodes": 12,
+     "mib_mean": -2.00668,
+     "fast_mean": -2.00668,
+     "max_abs_gap": 2.4199485778808594e-05,
+     "mib_seconds": 27.34,
+     "fast_seconds": 0.404
+    },
+    {
+     "circuit": "EAP-IG top 162",
+     "active_edges": 141,
+     "nodes": 30,
+     "mib_mean": 0.95478,
+     "fast_mean": 0.95478,
+     "max_abs_gap": 2.5033950805664062e-05,
+     "mib_seconds": 28.13,
+     "fast_seconds": 0.836
+    },
+    {
+     "circuit": "EAP-IG top 650",
+     "active_edges": 607,
+     "nodes": 69,
+     "mib_mean": 3.7339,
+     "fast_mean": 3.7339,
+     "max_abs_gap": 2.3365020751953125e-05,
+     "mib_seconds": 30.02,
+     "fast_seconds": 1.63
+    },
+    {
+     "circuit": "EAP-IG top 3249",
+     "active_edges": 3196,
+     "nodes": 142,
+     "mib_mean": 3.04481,
+     "fast_mean": 3.04481,
+     "max_abs_gap": 2.6226043701171875e-05,
+     "mib_seconds": 30.22,
+     "fast_seconds": 2.93
+    },
+    {
+     "circuit": "top 162, mutation 1 (1 out, 1 in)",
+     "active_edges": 142,
+     "nodes": 31,
+     "mib_mean": -0.05447,
+     "fast_mean": -0.05447,
+     "max_abs_gap": 2.384185791015625e-05,
+     "mib_seconds": 28.83,
+     "fast_seconds": 0.867
+    },
+    {
+     "circuit": "top 162, mutation 2 (1 out, 1 in)",
+     "active_edges": 141,
+     "nodes": 30,
+     "mib_mean": 0.72238,
+     "fast_mean": 0.72237,
+     "max_abs_gap": 2.110004425048828e-05,
+     "mib_seconds": 28.79,
+     "fast_seconds": 0.879
+    },
+    {
+     "circuit": "top 162, mutation 3 (2 out, 2 in)",
+     "active_edges": 141,
+     "nodes": 31,
+     "mib_mean": 0.97047,
+     "fast_mean": 0.97047,
+     "max_abs_gap": 2.2649765014648438e-05,
+     "mib_seconds": 29.02,
+     "fast_seconds": 0.876
+    },
+    {
+     "circuit": "top 162, mutation 4 (1 out, 1 in)",
+     "active_edges": 141,
+     "nodes": 30,
+     "mib_mean": 1.02289,
+     "fast_mean": 1.02289,
+     "max_abs_gap": 2.5153160095214844e-05,
+     "mib_seconds": 29.29,
+     "fast_seconds": 0.833
+    },
+    {
+     "circuit": "top 162, mutation 5 (2 out, 2 in)",
+     "active_edges": 142,
+     "nodes": 31,
+     "mib_mean": 0.55678,
+     "fast_mean": 0.55678,
+     "max_abs_gap": 3.0279159545898438e-05,
+     "mib_seconds": 29.2,
+     "fast_seconds": 0.842
+    },
+    {
+     "circuit": "full model",
+     "max_abs_gap": 0.0
+    }
+   ]
+  },
+  "check_fast_eval_mps.json": {
+   "device": "mps",
+   "prompts": 200,
+   "passed": true,
+   "rows": [
+    {
+     "circuit": "top 32",
+     "max_abs_gap": 2.872943878173828e-05,
+     "mps_seconds": 2.242
+    },
+    {
+     "circuit": "top 162",
+     "max_abs_gap": 3.6716461181640625e-05,
+     "mps_seconds": 1.461
+    },
+    {
+     "circuit": "top 162 mutation 0",
+     "max_abs_gap": 4.2438507080078125e-05,
+     "mps_seconds": 1.406
+    },
+    {
+     "circuit": "top 162 mutation 1",
+     "max_abs_gap": 3.552436828613281e-05,
+     "mps_seconds": 1.364
+    },
+    {
+     "circuit": "top 162 mutation 2",
+     "max_abs_gap": 4.76837158203125e-05,
+     "mps_seconds": 1.378
+    },
+    {
+     "circuit": "top 650",
+     "max_abs_gap": 3.647804260253906e-05,
+     "mps_seconds": 1.491
+    },
+    {
+     "circuit": "top 3249",
+     "max_abs_gap": 3.993511199951172e-05,
+     "mps_seconds": 21.566
+    }
+   ]
+  }
+ },
+ "runs": {
+  "run_seed0.json": {
+   "card": "E-001",
+   "seed": 0,
+   "model": "gpt2-small",
+   "task": "ioi",
+   "budget_edges": 162,
+   "settings": {
+    "generations": 800,
+    "children": 5,
+    "pi": 0.7,
+    "rho": 0.5,
+    "train_prompts": 1000
+   },
+   "search_seconds": 14273,
+   "start_loss": 2.750028371810913,
+   "final_loss": 1.0521156787872314,
+   "evaluations": 3994,
+   "cache_hits": 8,
+   "jaccard_start_final": 0.3728813559322034,
+   "held_out": {
+    "full_mean": 4.109654903411865,
+    "empty_mean": -2.942507743835449,
+    "warm_start": {
+     "faithfulness": 0.5253062844276428,
+     "mae": 3.357132911682129,
+     "active_edges": 146
+    },
+    "final": {
+     "faithfulness": 0.9114459753036499,
+     "mae": 1.231886625289917,
+     "active_edges": 159
+    }
+   },
+   "verdict": "holds: at least 10% of replayable accepted mutations strictly reversed",
+   "accepted": 233,
+   "replay": {
+    "accepted": 233,
+    "replayable": 76,
+    "close": 6,
+    "magnitude": 32,
+    "sign": 38,
+    "strict_reversals": 36,
+    "strict_reversal_share": 0.47368421052631576,
+    "share_of_loss_reduction_replayable": 0.8623756979157101,
+    "gamma_by_distance": [
+     {
+      "d_from": 0,
+      "d_to": 15,
+      "n": 14,
+      "gamma": 0.4593406593406593,
+      "ci_low": -0.12500000000000003,
+      "ci_high": 0.9103139013452917
+     },
+     {
+      "d_from": 15,
+      "d_to": 30,
+      "n": 13,
+      "gamma": 0.3131868131868132,
+      "ci_low": -0.2033898305084746,
+      "ci_high": 0.6997167138810197
+     },
+     {
+      "d_from": 30,
+      "d_to": 45,
+      "n": 6,
+      "gamma": 0.6571428571428573,
+      "ci_low": -0.5000000000000001,
+      "ci_high": 1.0
+     },
+     {
+      "d_from": 45,
+      "d_to": 60,
+      "n": 9,
+      "gamma": -0.39999999999999997,
+      "ci_low": -0.9999999999999999,
+      "ci_high": 0.46086956521739136
+     },
+     {
+      "d_from": 60,
+      "d_to": null,
+      "n": 34,
+      "gamma": 0.09915966386554621,
+      "ci_low": -0.27423312883435574,
+      "ci_high": 0.46096026998005823
+     }
+    ],
+    "consecutive_pairs": 228,
+    "consecutive_pairs_sign_reversed": 22,
+    "consecutive_pairs_spearman": {
+     "rho": 0.8016143974485536,
+     "ci_low": 0.7054235151466961,
+     "ci_high": 0.887194117127716
+    }
+   }
+  },
+  "run_seed0.partial.json": {
+   "start_loss": 2.750028371810913,
+   "evaluations": 3994,
+   "cache_hits": 8,
+   "generation": 800,
+   "loss": 1.0521156787872314,
+   "accepted": 233
+  },
+  "run_seed1.json": {
+   "card": "E-001",
+   "seed": 1,
+   "model": "gpt2-small",
+   "task": "ioi",
+   "budget_edges": 162,
+   "settings": {
+    "generations": 800,
+    "children": 5,
+    "pi": 0.7,
+    "rho": 0.5,
+    "train_prompts": 1000
+   },
+   "search_seconds": 16309,
+   "start_loss": 2.750028371810913,
+   "final_loss": 1.0740249156951904,
+   "evaluations": 3997,
+   "cache_hits": 5,
+   "jaccard_start_final": 0.48623853211009177,
+   "held_out": {
+    "full_mean": 4.109654903411865,
+    "empty_mean": -2.942507743835449,
+    "warm_start": {
+     "faithfulness": 0.5253062844276428,
+     "mae": 3.357132911682129,
+     "active_edges": 146
+    },
+    "final": {
+     "faithfulness": 0.9286084175109863,
+     "mae": 1.2303886413574219,
+     "active_edges": 159
+    }
+   },
+   "verdict": "holds: at least 10% of replayable accepted mutations strictly reversed",
+   "accepted": 194,
+   "replay": {
+    "accepted": 194,
+    "replayable": 54,
+    "close": 5,
+    "magnitude": 24,
+    "sign": 25,
+    "strict_reversals": 23,
+    "strict_reversal_share": 0.42592592592592593,
+    "share_of_loss_reduction_replayable": 0.8442062270935128,
+    "gamma_by_distance": [
+     {
+      "d_from": 0,
+      "d_to": 15,
+      "n": 12,
+      "gamma": 0.18881118881118883,
+      "ci_low": -0.4336917562724015,
+      "ci_high": 0.7564575645756458
+     },
+     {
+      "d_from": 15,
+      "d_to": 30,
+      "n": 8,
+      "gamma": -0.5476190476190477,
+      "ci_low": -0.9240506329113927,
+      "ci_high": 0.23456790123456786
+     },
+     {
+      "d_from": 30,
+      "d_to": 45,
+      "n": 8,
+      "gamma": 0.523809523809524,
+      "ci_low": -0.30864197530864196,
+      "ci_high": 0.9230769230769231
+     },
+     {
+      "d_from": 45,
+      "d_to": 60,
+      "n": 7,
+      "gamma": 0.6785714285714287,
+      "ci_low": -0.1851851851851852,
+      "ci_high": 1.0
+     },
+     {
+      "d_from": 60,
+      "d_to": null,
+      "n": 19,
+      "gamma": 0.10044150325050517,
+      "ci_low": -0.4367366467108696,
+      "ci_high": 0.5878173304392711
+     }
+    ],
+    "consecutive_pairs": 185,
+    "consecutive_pairs_sign_reversed": 21,
+    "consecutive_pairs_spearman": {
+     "rho": 0.8341991719411432,
+     "ci_low": 0.7373716120606233,
+     "ci_high": 0.9063724686456573
+    }
+   }
+  },
+  "run_seed1.partial.json": {
+   "start_loss": 2.750028371810913,
+   "evaluations": 3997,
+   "cache_hits": 5,
+   "generation": 800,
+   "loss": 1.0740249156951904,
+   "accepted": 194
+  },
+  "run_seed2.json": {
+   "card": "E-001",
+   "seed": 2,
+   "model": "gpt2-small",
+   "task": "ioi",
+   "budget_edges": 162,
+   "settings": {
+    "generations": 800,
+    "children": 5,
+    "pi": 0.7,
+    "rho": 0.5,
+    "train_prompts": 1000
+   },
+   "search_seconds": 13499,
+   "start_loss": 2.750028371810913,
+   "final_loss": 1.0089077949523926,
+   "evaluations": 3996,
+   "cache_hits": 6,
+   "jaccard_start_final": 0.4336283185840708,
+   "held_out": {
+    "full_mean": 4.109654903411865,
+    "empty_mean": -2.942507743835449,
+    "warm_start": {
+     "faithfulness": 0.5253062844276428,
+     "mae": 3.357132911682129,
+     "active_edges": 146
+    },
+    "final": {
+     "faithfulness": 0.9250155687332153,
+     "mae": 1.1288230419158936,
+     "active_edges": 160
+    }
+   },
+   "verdict": "holds: at least 10% of replayable accepted mutations strictly reversed",
+   "accepted": 206,
+   "replay": {
+    "accepted": 206,
+    "replayable": 67,
+    "close": 9,
+    "magnitude": 33,
+    "sign": 25,
+    "strict_reversals": 22,
+    "strict_reversal_share": 0.3283582089552239,
+    "share_of_loss_reduction_replayable": 0.8980937967672351,
+    "gamma_by_distance": [
+     {
+      "d_from": 0,
+      "d_to": 15,
+      "n": 15,
+      "gamma": 0.8535714285714284,
+      "ci_low": 0.47463768115942034,
+      "ci_high": 0.9855334538878842
+     },
+     {
+      "d_from": 15,
+      "d_to": 30,
+      "n": 10,
+      "gamma": 0.09090909090909088,
+      "ci_low": -0.6815286624203821,
+      "ci_high": 0.7402597402597402
+     },
+     {
+      "d_from": 30,
+      "d_to": 45,
+      "n": 7,
+      "gamma": 0.0,
+      "ci_low": -0.7647058823529412,
+      "ci_high": 0.8823529411764706
+     },
+     {
+      "d_from": 45,
+      "d_to": 60,
+      "n": 8,
+      "gamma": 0.3832404038122429,
+      "ci_low": -0.6153846153846154,
+      "ci_high": 0.9240506329113927
+     },
+     {
+      "d_from": 60,
+      "d_to": null,
+      "n": 27,
+      "gamma": -0.16676851004107546,
+      "ci_low": -0.5644497637263789,
+      "ci_high": 0.29148128976584636
+     }
+    ],
+    "consecutive_pairs": 203,
+    "consecutive_pairs_sign_reversed": 30,
+    "consecutive_pairs_spearman": {
+     "rho": 0.7772021375777478,
+     "ci_low": 0.6659117590207766,
+     "ci_high": 0.8708347485481099
+    }
+   }
+  },
+  "run_seed2.partial.json": {
+   "start_loss": 2.750028371810913,
+   "evaluations": 3996,
+   "cache_hits": 6,
+   "generation": 800,
+   "loss": 1.0089077949523926,
+   "accepted": 206
+  }
+ },
+ "events": [
+  {
+   "at": "2026-12-29T09:28",
+   "approx": false,
+   "kind": "start",
+   "what": "Card E-001 created from a Scout pick: arXiv 2612.35760 (Papers funded by NSF source, published 2026-12-21). Their why: explore epistatic circuits.",
+   "source": "CARD.md mtime"
+  },
+  {
+   "at": "2026-12-29T09:29",
+   "approx": false,
+   "kind": "read",
+   "what": "Paper fetched from arXiv (PDF 511,229 bytes, sha256 dc7945ec...0213). No code or circuits released. Epistasis measured only on Qwen-2.5-0.5B IOI at 0.1%: 44/167 replayable accepted mutations reverse sign on the warm start (24 beyond 2 SE); gamma 0.95 (first 15) -> 0.28 (d > 60). GPT-2 IOI 0.5%: EAP-IG 0.53 -> AES 0.90-0.94 held-out faithfulness.",
+   "source": "paper"
+  },
+  {
+   "at": "2026-12-29T09:31",
+   "approx": false,
+   "kind": "decision",
+   "what": "Card filled: one AES run on GPT-2 small IOI at 0.5% (162 edges); gate held-out faithfulness >= 0.85; branches: >= 10% strict reversals -> holds; < 3% and gamma(d >= 60) >= 0.8 -> near additive; between -> claim neither.",
+   "source": "CARD.md"
+  },
+  {
+   "at": "2026-12-29T09:35",
+   "approx": true,
+   "kind": "decision",
+   "what": "User approved running the card as written; asked about several models through NDIF. NDIF status (api.ndif.us/status) checked: 233 deployments listed; GPT-2, Llama-3.1-8B and thinkingmachines/Inkling-2-Mini HOT. Recorded as threads T-001 (NDIF multi-model), T-002 (Qwen-0.5B, the paper's own case), T-003 (Inkling graph).",
+   "source": "conversation"
+  },
+  {
+   "at": "2026-12-29T09:41",
+   "approx": false,
+   "kind": "setup",
+   "what": "Project venv (Python 3.12.11). MIB-circuit-track b759df3 with EAP-IG 7af394a cloned into vendor/. transformer-lens 4.x removed HookedTransformer, which MIB's code needs: pinned transformer-lens 3.9.0.",
+   "source": "pip log"
+  },
+  {
+   "at": "2026-12-29T09:52",
+   "approx": true,
+   "kind": "problem",
+   "what": "Timing MIB's evaluate_graph on the Apple GPU (1,000 prompts, batch 50): the process grew to 11 GB and stalled in swap (14.2 of 15 GB swap used, 12% RAM free; five idle code-ref multiprocessing workers held about 8 GB compressed). Stopped it.",
+   "source": "ps, top, memory_pressure"
+  },
+  {
+   "at": "2026-12-29T09:55",
+   "approx": true,
+   "kind": "measurement",
+   "what": "MIB's evaluate_graph on the CPU, 200 prompts, batch 25: one circuit 44-48 s, full model 34 s (heavy swap: 267 s system time). At 1,000 prompts and 4,000 circuits per run: more than a week. TransformerLens warns the Apple GPU path may give silently incorrect results with torch 2.16.",
+   "source": "src/time_one_eval.py"
+  },
+  {
+   "at": "2026-12-29T10:00",
+   "approx": false,
+   "kind": "build",
+   "what": "Fast scorer v1 (src/fast_eval.py): cache the counterfactual run once, compute only the circuit's components. First check matched MIB on the empty circuit and full model (gap <= 2.9e-5); the random test circuits pruned to empty, so they tested nothing.",
+   "source": "results/check_fast_eval.json (first version)"
+  },
+  {
+   "at": "2026-12-29T10:01",
+   "approx": false,
+   "kind": "problem",
+   "what": "EAP-IG attribution failed: device='cuda' hard-coded in 18 places of EAP-IG. Patched to model.cfg.device (patches/vendor-eap-ig-device.patch) and reinstalled.",
+   "source": "patches/vendor-eap-ig-device.patch"
+  },
+  {
+   "at": "2026-12-29T10:26",
+   "approx": false,
+   "kind": "measurement",
+   "what": "EAP-IG-inputs warm-start scores with MIB's baseline settings (1,000 train prompts, batch 20, 5 IG steps, patching) on the CPU: 1,500 s.",
+   "source": "results/eap_ig_inputs_gpt2_ioi.json"
+  },
+  {
+   "at": "2026-12-29T10:31",
+   "approx": true,
+   "kind": "check",
+   "what": "Fast scorer vs MIB on real circuits (100 prompts): empty, EAP-IG top 32/162/650/3249 (20-3,196 active edges), five single mutations of the 162-edge circuit, full model. Max per-prompt gap 3.0e-5 (bar 1e-3). MIB 11-14 s per circuit, fast 0.4-4.2 s.",
+   "source": "results/check_fast_eval.json"
+  },
+  {
+   "at": "2026-12-29T10:34",
+   "approx": true,
+   "kind": "measurement",
+   "what": "Profile of one 162-edge circuit (30 nodes: 22 heads, 9 MLPs): MLPs about 40% of time; input assembly and layer norms most of the rest. Clean and counterfactual prompts first differ at position 9-15 (mean 11.8) of mean length 17.4.",
+   "source": "profile run"
+  },
+  {
+   "at": "2026-12-29T10:38",
+   "approx": false,
+   "kind": "build",
+   "what": "Fast scorer v2: compute only positions from the first clean/counterfactual difference, prompts batched by that position, results unsorted to the original order. Check on 200 prompts passed (max gap 3.0e-5); 0.84 s per 162-edge circuit vs MIB 28 s.",
+   "source": "results/check_fast_eval.json"
+  },
+  {
+   "at": "2026-12-29T10:44",
+   "approx": false,
+   "kind": "check",
+   "what": "Apple GPU version also exact (max gap 4.8e-5 vs MIB on the CPU) but slower (1.4 s vs 0.84 s per circuit, many small kernels). Run stays on the CPU.",
+   "source": "results/check_fast_eval_mps.json"
+  },
+  {
+   "at": "2026-12-29T10:45",
+   "approx": false,
+   "kind": "check",
+   "what": "Dry run: 6 generations on 100 prompts; replay and pair analysis ran; fixed numpy floats in rank correlations that would have crashed the JSON write at the end.",
+   "source": "dry run"
+  },
+  {
+   "at": "2026-12-29T10:46",
+   "approx": true,
+   "kind": "run",
+   "what": "Seed 0 launched detached (nohup, pid 66957): caching 1,000 train prompts 101 s; one circuit 4.31 s; search at about 18-19 s per generation (5 children).",
+   "source": "results/run_seed0.log"
+  },
+  {
+   "at": "2026-12-29T11:19",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 100: loss 2.75 -> 1.2773, 65 accepted, 500 circuits scored, 2 cache hits.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T11:20",
+   "approx": true,
+   "kind": "thread",
+   "what": "T-004 (do two knowledge edits' effects on a two-hop answer add?) and T-005 (does what an edit writes predict success better than where it writes; Hase et al. 2023, arXiv 2301.04213, checked) logged from the conversation about why epistasis matters.",
+   "source": "threads.md"
+  },
+  {
+   "at": "2026-12-29T11:31",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 125: loss 2.75 -> 1.2603, 74 accepted, 625 circuits scored, 2 cache hits; about 19 s a generation.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T11:38",
+   "approx": false,
+   "kind": "expectations",
+   "what": "EXPECTATIONS.md written before any replay or held-out result: wants, expected values and surprises for tests 1-6 (forecast: holds ~50%, between ~40%, near additive ~10%). SHA-256 as first written: 7fbc4cd11a49b679d7582d7bd0ac1037faa34d8f3adb70370ac888cbe6a56e5e",
+   "source": "EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-29T12:05",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 225: loss 2.75 -> 1.2169, 104 accepted, 1,125 circuits scored, 2 cache hits; about 20 s a generation, so the search ends near 15:20.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T12:51",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 400 (halfway): loss 2.75 -> 1.1270, 159 accepted, 1,997 circuits scored, 5 cache hits; generations 225-400 ran at about 16 s each.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T13:40",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 575: loss 2.75 -> 1.0854, 201 accepted, 2,870 circuits scored, 7 cache hits; about 17 s a generation, search ends near 14:45.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T14:43",
+   "approx": false,
+   "kind": "progress",
+   "what": "Generation 775: loss 2.75 -> 1.0550, 230 accepted, 3,869 circuits scored, 8 cache hits; generations 575-625 nearly flat (1.0854 -> 1.0850), then falling again to 1.0550; about 17.4 s a generation.",
+   "source": "results/run_seed0.partial.json"
+  },
+  {
+   "at": "2026-12-29T14:45",
+   "approx": true,
+   "kind": "milestone",
+   "what": "Search done: 800 generations, loss 2.7500 -> 1.0521, 233 accepted, 3,994 circuits scored, 8 cache hits, 14,273 s.",
+   "source": "results/run_seed0.log"
+  },
+  {
+   "at": "2026-12-29T15:05",
+   "approx": true,
+   "kind": "milestone",
+   "what": "Replay done (1,174 s): 76 of 233 replayable; 38 reverse sign, 36 by more than 2 SE (47%); gamma 0.46 (d<15, n=14) and 0.10 (d>60, n=34); consecutive pairs rho 0.80 [0.71, 0.89], 22 of 228 flip.",
+   "source": "results/run_seed0.json"
+  },
+  {
+   "at": "2026-12-29T15:07",
+   "approx": false,
+   "kind": "milestone",
+   "what": "Held-out (1,000 test prompts): faithfulness 0.525 (warm start, 146 active edges) -> 0.911 (final, 159 active). Gate passed. Verdict: holds.",
+   "source": "results/run_seed0.json"
+  },
+  {
+   "at": "2026-12-29T15:10",
+   "approx": false,
+   "kind": "expectations",
+   "what": "Outcomes recorded under Tests 2-6 in EXPECTATIONS.md before any further analysis. Test 4 lands above the 30% surprise line; Test 5 misses at the near end (0.46 vs ~0.9).",
+   "source": "EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-29T15:12",
+   "approx": false,
+   "kind": "analysis",
+   "what": "Wiring split added after seeing the result (pruning only): 30 of 76 replayable swaps change the active circuit identically at start and in context; 13 of them strictly reverse (17% of 76). 8 of the 36 reversals have no added edge active at the start. Reversed swaps: median gain 0.0027 in context vs median cost 0.051 at start.",
+   "source": "results/reversal_wiring_seed0.json"
+  },
+  {
+   "at": "2026-12-29T15:13",
+   "approx": false,
+   "kind": "card",
+   "what": "E-001 closed on the 'holds' branch. Threads T-006 (removed vs added edge) and T-007 (seeds) opened.",
+   "source": "CARD.md"
+  },
+  {
+   "at": "2026-12-29T15:26",
+   "approx": false,
+   "kind": "card",
+   "what": "E-002 filled from T-006 on their OK ('006'): split the 36 strict reversals into removal-only and addition-only effects, at the start and where kept. Test 7 written in EXPECTATIONS.md before scoring.",
+   "source": "CARD.md",
+   "expectations_sha256": "f76a85e52d2a2f7676950b429dbe96e6cbad8abfa711d835bf1e0c998c61e809"
+  },
+  {
+   "at": "2026-12-29T15:37",
+   "approx": false,
+   "kind": "milestone",
+   "what": "E-002 split done (158 scorings, 23 cache hits, 10.5 min). 31 of 36 reversals removal-driven (all beyond 2 SE at start); all 31 removals nearly free where kept (21 within 2 SE, 9 helped, 1 cost 0.0001); 5 addition-driven. Rebuilt kept-in losses match the run exactly.",
+   "source": "results/split_reversals_seed0.json"
+  },
+  {
+   "at": "2026-12-29T15:38",
+   "approx": false,
+   "kind": "card",
+   "what": "E-002 closed on its claim branch. T-006 answered; T-008 opened (removal vs addition across all 233 swaps). Test 7 outcome recorded.",
+   "source": "CARD.md"
+  },
+  {
+   "at": "2026-12-29T15:39",
+   "approx": false,
+   "kind": "card",
+   "what": "E-003 filled from T-008 on their OK ('008'): removal-only and addition-only effects for all 233 accepted swaps, where kept. Test 8 written in EXPECTATIONS.md before scoring.",
+   "source": "CARD.md",
+   "expectations_sha256": "9c82494d6eb8be2abd900c534d1e7970bd298d22b34347d2f3a9973bdea11328"
+  },
+  {
+   "at": "2026-12-29T16:07",
+   "approx": false,
+   "kind": "milestone",
+   "what": "E-003 split done (432 scorings, 25.6 min). Removals 1.372 of 1.698 total gain (81%), additions 0.284, interaction 0.042. First 10 swaps: 71% of gain, 99% from removals; from swap 51 on, removals net -0.003 and additions carry all gain. Rebuild gap 0.0; agrees with E-002 to 3e-7.",
+   "source": "results/split_all_swaps_seed0.json"
+  },
+  {
+   "at": "2026-12-29T16:08",
+   "approx": false,
+   "kind": "card",
+   "what": "E-003 closed on its deletion branch with the claim narrowed: its 'additions are mostly placeholders' half was not what the summed measure tested and holds only for the first 25 swaps. T-008 answered; T-009 opened (sign of the early deleted edges' scores).",
+   "source": "CARD.md"
+  },
+  {
+   "at": "2026-12-29T16:15",
+   "approx": false,
+   "kind": "card",
+   "what": "E-004 filled from T-009 on their OK: sign of EAP-IG scores of edges removed by early deletion-driven swaps vs all 162 starting edges. Test 9 written before any signs were looked at.",
+   "source": "CARD.md",
+   "expectations_sha256": "40fed748abedcbec7e9a48628b2b151c500241439f082f8bcbedc506c1d7e9bb"
+  },
+  {
+   "at": "2026-12-29T16:17",
+   "approx": false,
+   "kind": "card",
+   "what": "E-004 closed in between: 17 of 30 early-deleted edges negative (57%) vs 63 of 162 at start (39%). Post hoc: swaps 1-6 removed 8 negative edges; swap 7 removed a10.h7 -> logits (score -0.170, rank 2 by size, gain 0.555). T-009 answered, T-010 opened.",
+   "source": "results/deleted_edge_signs_seed0.json"
+  },
+  {
+   "at": "2026-12-29T16:17",
+   "approx": false,
+   "kind": "card",
+   "what": "E-005 filled from T-007 on their OK: seeds 1 and 2, then the E-001 wiring split, E-002, E-003 and E-004 analyses per seed. Tests 10 and 11 written before the seeds were started.",
+   "source": "CARD.md",
+   "expectations_sha256": "72366b25908b2ff70db21f0ff99c0d6a9bc08fd76f70e51da72846136061040a"
+  },
+  {
+   "at": "2026-12-29T16:17",
+   "approx": false,
+   "kind": "milestone",
+   "what": "Seeds chain started (src/run_seeds.sh, pid 65358) at 16:17:30, one second after EXPECTATIONS.md (Tests 10-11) was written (file mtime 16:17:29; its headers say 16:18). Seed 1 search first; expected done around 02:30.",
+   "source": "results/run_seeds.log"
+  },
+  {
+   "at": "2026-12-29T16:23",
+   "approx": false,
+   "kind": "build",
+   "what": "Writeup draft 1 (writeup/DRAFT.md) from seed 0: plain sentence, header with the why drawn, claims board (5 paper quotes), 7 findings each with an interactive spec and data file, expectations board, swap 7 example, chronology, limits, terms, two open decisions (look A/B/C, publish timing). Wang et al. 2022 Sec. 3.1 checked by a reader agent: 10.7 and 11.10 are Negative Name Movers (verbatim); backup-head list only summarised, not used.",
+   "source": "writeup/DRAFT.md"
+  },
+  {
+   "at": "2026-12-29T16:29",
+   "approx": false,
+   "kind": "card",
+   "what": "E-006 (T-011, near-start agreement split at swap 7) and E-007 (T-012, removal cost along the path for the 31 removal-driven reversals; queued after the seeds) filled on their OK ('011, then 012'). Tests 12 and 13 written before either was computed.",
+   "source": "CARD.md",
+   "expectations_sha256": "6cc385d330249e4c1ff401a42795301a46648601a714bfa5599caae73b3ec0cd"
+  },
+  {
+   "at": "2026-12-29T16:30",
+   "approx": false,
+   "kind": "card",
+   "what": "E-006 closed on its claim: near-start agreement 0.96 for swaps 1-7 (n=7) vs -0.04 for swaps 8-15 (n=7). Swap 9 (a9.h9 -> a10.h7 query) worth 0.998 at start, 0.029 after swap 7 (a10.h7 -> logits). T-011 answered.",
+   "source": "results/near_start_split_seed0.json"
+  },
+  {
+   "at": "2026-12-29T16:30",
+   "approx": false,
+   "kind": "run",
+   "what": "E-007 (src/switch_off.py, seed 0) queued behind the seeds chain (queue pid 86816; log results/switch_off_queue.log).",
+   "source": "results/switch_off_queue.log"
+  },
+  {
+   "at": "2026-12-29T17:04",
+   "approx": false,
+   "kind": "build",
+   "what": "Look preview page built by writeup/preview/build_preview.py (numbers from results/, seed 0) and created as a private artifact: (private link) Chart colours validated (dataviz validate_palette.js, dark, all pairs) per look. Checked at 1440, 720 and 390 px: no script errors, no sideways scroll.",
+   "source": "writeup/preview/index.html"
+  },
+  {
+   "at": "2026-12-29T21:10",
+   "approx": false,
+   "kind": "result",
+   "what": "Seed 1 search, replay and held-out done (E-005): loss 2.750 -> 1.074, 194 accepted; 23 of 54 replayable swaps strictly reversed (42.6%; seed 0 47.4%), gate passed; held-out faithfulness 0.525 -> 0.929; 14 of 54 reverse with identical wiring (26%; seed 0 17%).",
+   "source": "results/run_seed1.json"
+  },
+  {
+   "at": "2026-12-29T21:48",
+   "approx": false,
+   "kind": "result",
+   "what": "Seed 1 analyses done. E-002 repeat: 16 of 23 reversals removal-driven, all 16 nearly free where kept; script branch 'neither' because the claim threshold was a count (>=24) sized to seed 0's 36 reversals. E-003 repeat: removals carry 81% of gain (seed 0 81%), branch deletion. E-004 repeat: 56% of early-deleted edges negative vs 39% of start (seed 0 57%). 10.7 -> logits removed alone at swap 3, gain 1.093, absent at the end.",
+   "source": "results/split_reversals_seed1.json, results/split_all_swaps_seed1.json, results/deleted_edge_signs_seed1.json"
+  },
+  {
+   "at": "2026-12-29T21:48",
+   "approx": false,
+   "kind": "run",
+   "what": "Seed 2 started (21:48:36); chain now expected to end around 03:20 (seed 1 took 5 h 31 min against 5 h planned).",
+   "source": "results/run_seeds.log"
+  },
+  {
+   "at": "2026-12-29T21:50",
+   "approx": false,
+   "kind": "outcome",
+   "what": "Tests 10 and 11 scored for seed 1. Test 10: 42.6%, inside the 25-55% guess; pooled seeds 0-1 59/130 = 45.4%. Test 11: predictions 1-3 hold on seed 1 (swap 3; 91%; 95%). Found: prediction 2 as worded gives 42% on seed 0 (swap 7 also removed a +0.006 edge), so it was never checked on seed 0 and adds little beyond prediction 1; wording left as written, noted in EXPECTATIONS.md.",
+   "source": "EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-29T22:19",
+   "approx": false,
+   "kind": "observation",
+   "what": "Seed 2 at generation 75 (47 accepted swaps, loss 1.215; seeds 0 and 1 at 1.288 and 1.286): 10.7 -> logits never removed so far, so Test 11 prediction 1 (deleted within the first 25 swaps) fails for seed 2. Swap 6 (gain 0.382) instead removed a9.h9 -> a10.h7 query, the input-side cut that E-006 found worth 0.998 at seed 0's start. Thread T-013 opened.",
+   "source": "results/run_seed2.partial.json"
+  },
+  {
+   "at": "2026-12-29T23:18",
+   "approx": false,
+   "kind": "decision",
+   "what": "On their OK: look A (gel lightbox) for the writeup page, no banner; public repo, Open Concept Lab page and post approved; T-013 to run as card E-008; E-006 per seed skipped (limits will say seed 0 only). Card E-008 and Test 14 written before any scoring (EXPECTATIONS.md sha256 e12afcae...).",
+   "source": "CARD.md, EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-29T23:30",
+   "approx": false,
+   "kind": "build",
+   "what": "Writeup page built in look A (writeup/page/build.py + template.html; every number from results/, paper quotes checked by script): claims board, 7 findings each with a chart and seed picker, circuit stepper header, expectations board, limits, method. Seeds 0-1 only; E-007/E-008 sections fill in when their files exist. Created as a private artifact: (private link)",
+   "source": "writeup/page/index.html"
+  },
+  {
+   "at": "2026-12-29T23:30",
+   "approx": false,
+   "kind": "housekeeping",
+   "what": "Before making the repository public: 8 events about separate work done in the same session (a writing skill and a banner for this page, in another repository) moved to that repository's own log; links to private drafts removed.",
+   "source": "results/events.jsonl"
+  },
+  {
+   "at": "2026-12-30T02:24",
+   "approx": false,
+   "kind": "run",
+   "what": "Seed 2 finished with its four analyses (search, replay, held-out 21:48-01:52; wiring, both splits, signs by 02:24). Loss 2.750 -> 1.009, 206 accepted swaps, 13,499 s; held-out faithfulness 0.525 -> 0.925; 22 of 67 replayable swaps strictly reversed (32.8%).",
+   "source": "results/run_seed2.json, results/run_seeds.log"
+  },
+  {
+   "at": "2026-12-30T03:13",
+   "approx": false,
+   "kind": "run",
+   "what": "E-007 (switch_off.py) finished: 868 scorings, 2,773 s.",
+   "source": "results/switch_off_seed0.json"
+  },
+  {
+   "at": "2026-12-30T03:31",
+   "approx": false,
+   "kind": "run",
+   "what": "E-008 (edge_along_path.py) finished: 290 scorings, 900 s.",
+   "source": "results/edge_along_path.json"
+  },
+  {
+   "at": "2026-12-30T03:37",
+   "approx": false,
+   "kind": "outcome",
+   "what": "Tests 10, 11 (seed 2), 13 and 14 scored. E-005 claim: 47%, 43%, 33%, pooled 81/197 = 41.1%. Test 11 seed 2: prediction 1 fails (10.7 -> logits never removed, in the final circuit: the stated surprise), 2 and 3 hold (81%, 89%). E-007 claim: 30 of 31 switch off sharply, all at swap 7; swap 19 at 7. E-008 neither: seed 1 one step (98%), seed 2's fall spread over six swaps (largest 25%); nothing to take after swap 6.",
+   "source": "EXPECTATIONS.md, CARD.md"
+  },
+  {
+   "at": "2026-12-30T03:38",
+   "approx": false,
+   "kind": "correction",
+   "what": "A sentence in the Test 13 outcome, written before checking, said most of the switched-off edges had no path through head 10.7. Checked on S_6: 24 of the 37 removed edges have a path into 10.7, 13 do not. Corrected in place, with a note.",
+   "source": "EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-30T03:40",
+   "approx": false,
+   "kind": "expectations",
+   "what": "Test 15 and card E-009 written before any scoring: are the 81 strict reversals in what each swap does to the logit difference, or in the loss's absolute value? Forecast: loss branch about 55%, in between 35%, model branch 10%. Started without a new OK (user asleep): it checks a mechanism the page was about to state. EXPECTATIONS.md sha256 c6bb85fa2ebed4944b25eabe67faf1c49e30cfa52fc9b79629d6e9070bd5732d.",
+   "source": "EXPECTATIONS.md, CARD.md, threads.md"
+  },
+  {
+   "at": "2026-12-30T03:54",
+   "approx": false,
+   "kind": "run",
+   "what": "E-009 (loss_or_model.py) finished: 241 scorings, 718 s.",
+   "source": "results/loss_or_model.json"
+  },
+  {
+   "at": "2026-12-30T03:56",
+   "approx": false,
+   "kind": "outcome",
+   "what": "Test 15 / E-009: loss branch. Each swap's start effect moved to the kept circuit reproduces 90% of the summed swing over the 81 strict reversals (other order 61%, average 76%). The start is below the full model's logit difference on 91% of prompts; all 81 swaps lower it there; every one was kept on a circuit with 41-56% of prompts above the full model. Global epistasis term checked: Otwinowski, McCandlish and Plotkin, PNAS 2018. Threads T-015 and T-016 opened.",
+   "source": "EXPECTATIONS.md, CARD.md, NOTEBOOK.md"
+  },
+  {
+   "at": "2026-12-30T03:56",
+   "approx": false,
+   "kind": "decision",
+   "what": "E-009 changes the page's main message, so the public steps (repo, Open Concept Lab page, post) wait for the user's look at the rebuilt page, as said at 03:44. Local preparation continues.",
+   "source": "conversation"
+  },
+  {
+   "at": "2026-12-30T04:02",
+   "approx": false,
+   "kind": "correction",
+   "what": "Test 15 outcome and NOTEBOOK said most of the 25 reversals that no longer lower the logit difference where kept had an effect of about zero there. Counted: 10 of 25 change it by less than a fifth of their starting change, 15 raise it. Corrected in place with a note.",
+   "source": "EXPECTATIONS.md, NOTEBOOK.md"
+  }
+ ],
+ "documents": [
+  {
+   "path": "CARD.md",
+   "bytes": 26881,
+   "sha256": "bdaa52d81ed792ba0392e855410361a548f3889c080f858f3651751bfef25719",
+   "modified": "2026-12-30T03:56:38"
+  },
+  {
+   "path": "EXPECTATIONS.md",
+   "bytes": 26219,
+   "sha256": "e14a7d01b73d4e6aa7f68a4518354db29f2b93b8254892476158fc4444ed0d3c",
+   "modified": "2026-12-30T04:02:09"
+  },
+  {
+   "path": "NOTEBOOK.md",
+   "bytes": 37907,
+   "sha256": "6f43152af57190e663e0a241554862edb4cd221b8361d80eafc859735dcc40bd",
+   "modified": "2026-12-30T04:02:09"
+  },
+  {
+   "path": "threads.md",
+   "bytes": 8808,
+   "sha256": "948a84e27122f56347e567a43e86df51ed51d5979127c93fe59bd05914fbac02",
+   "modified": "2026-12-30T03:56:34"
+  }
+ ],
+ "source_files": [
+  {
+   "path": "src/aes.py",
+   "bytes": 8720,
+   "sha256": "c9829909d651d64a3e46a84f957d9ff9219f358b42f6ad86b44b6019be9c9176",
+   "modified": "2026-12-29T10:44:35"
+  },
+  {
+   "path": "src/attribute_warm_start.py",
+   "bytes": 1108,
+   "sha256": "8714b790a83e4e88a9eefed45df2980cf78839166ec31268be84c3e31c7f707c",
+   "modified": "2026-12-29T10:00:25"
+  },
+  {
+   "path": "src/check_fast_eval.py",
+   "bytes": 2978,
+   "sha256": "4b37f0af2ba50691977d29cb47c05846df6b3664b30d25250a6c42ad0a13a21f",
+   "modified": "2026-12-29T10:32:33"
+  },
+  {
+   "path": "src/collect_metadata.py",
+   "bytes": 6176,
+   "sha256": "dd654a50982dd4e075a07058cd397f806dc232cfa26f26cdf14bee89fd203f46",
+   "modified": "2026-12-29T11:38:57"
+  },
+  {
+   "path": "src/deleted_edge_signs.py",
+   "bytes": 3801,
+   "sha256": "7d723fc7840b9076e2fe5a6959d9eb68b9eff65c8f789ad933a6b2f171c1ef63",
+   "modified": "2026-12-29T16:15:45"
+  },
+  {
+   "path": "src/edge_along_path.py",
+   "bytes": 6877,
+   "sha256": "69f7a453eea947ad623bf309419c5f405b49eebc04fc74498674184ca3be0271",
+   "modified": "2026-12-29T23:17:35"
+  },
+  {
+   "path": "src/explain_reversals.py",
+   "bytes": 4266,
+   "sha256": "bd656c22a599b8ef4519e64c14e4eb5e518a6398c81268ab8023834b07c62ffa",
+   "modified": "2026-12-29T15:10:17"
+  },
+  {
+   "path": "src/fast_eval.py",
+   "bytes": 10852,
+   "sha256": "24ac206dbe52fb79e4f22374264404d080d97745aba26627157d06d698c3b7bf",
+   "modified": "2026-12-29T10:32:27"
+  },
+  {
+   "path": "src/loss_or_model.py",
+   "bytes": 8074,
+   "sha256": "c9b55fd7561f1860cd5925a4ead11d19f1485b8f685a28e5e8aa2e3ba23af1dc",
+   "modified": "2026-12-30T03:39:04"
+  },
+  {
+   "path": "src/near_start_split.py",
+   "bytes": 2382,
+   "sha256": "53d9633842e793cd591b4fee7511a0a4b690118eacce645395c1e2ff5f7af94a",
+   "modified": "2026-12-29T16:29:24"
+  },
+  {
+   "path": "src/run_card.py",
+   "bytes": 10928,
+   "sha256": "96c028da78eec44d7a2e77655314cff324eaaa23c7f664b0d4439c9226d2f454",
+   "modified": "2026-12-29T10:45:53"
+  },
+  {
+   "path": "src/setup_model.py",
+   "bytes": 1440,
+   "sha256": "8107255a4a90cbf199e743a96ec6f23a64528535ae9db13946d24556e8b4e47e",
+   "modified": "2026-12-29T09:40:45"
+  },
+  {
+   "path": "src/split_all_swaps.py",
+   "bytes": 5037,
+   "sha256": "3ec4f271c359c8f728a4e7aefb3cfd2e331d507cb8b4d277299bcad99e16c697",
+   "modified": "2026-12-29T15:39:29"
+  },
+  {
+   "path": "src/split_reversals.py",
+   "bytes": 5680,
+   "sha256": "34b3b21acc278cc45ba2747c7b99386701a0a213875de084ae176ffe1325001e",
+   "modified": "2026-12-29T15:26:36"
+  },
+  {
+   "path": "src/switch_off.py",
+   "bytes": 5415,
+   "sha256": "1aa2d34ae0d3840b23b809741922c1f6bcfd536e2786ddba38bcb65f779a2d43",
+   "modified": "2026-12-29T16:30:19"
+  },
+  {
+   "path": "src/time_one_eval.py",
+   "bytes": 1246,
+   "sha256": "2b72564bec84ae7fb289fba932bd1c13bca0aed4362d5562cf79d405d41a109e",
+   "modified": "2026-12-29T09:51:54"
+  }
+ ],
+ "result_files": [
+  {
+   "path": "results/check_fast_eval.json",
+   "bytes": 2412,
+   "sha256": "db3410d12afa29634e11fe7f00ee85265db662304f029eafda311cf6be67e696",
+   "modified": "2026-12-29T10:38:38"
+  },
+  {
+   "path": "results/check_fast_eval_mps.json",
+   "bytes": 796,
+   "sha256": "be26587fbcd918b100a51384b00f432959637e32facf162c2a63e1685907efc8",
+   "modified": "2026-12-29T10:44:02"
+  },
+  {
+   "path": "results/deleted_edge_signs_seed0.json",
+   "bytes": 7068,
+   "sha256": "f16ede962ddc03158e3517b9cc8b5e15504c99f3d07b1421a6dcf0ed0297a17b",
+   "modified": "2026-12-29T16:15:49"
+  },
+  {
+   "path": "results/deleted_edge_signs_seed1.json",
+   "bytes": 4412,
+   "sha256": "0557fc29fcfa5459e5459529d6ce29c23b83cb00e28590d3b2b7383499ede39c",
+   "modified": "2026-12-29T21:48:35"
+  },
+  {
+   "path": "results/deleted_edge_signs_seed1.log",
+   "bytes": 2042,
+   "sha256": "ebb79afd9f5e0df15d298a1759b1ceab59cf977165ec9cf543ee33e8c933fb32",
+   "modified": "2026-12-29T21:48:35"
+  },
+  {
+   "path": "results/deleted_edge_signs_seed2.json",
+   "bytes": 5272,
+   "sha256": "7dda8e768cc706c10565862d6d9a340feed58c41a2481c447bc7f380624cffd7",
+   "modified": "2026-12-30T02:24:58"
+  },
+  {
+   "path": "results/deleted_edge_signs_seed2.log",
+   "bytes": 2366,
+   "sha256": "f4ff09dfd70da0642446336e6af9f38175e82f3177fcf7af7b0d5e32aa1176f8",
+   "modified": "2026-12-30T02:24:58"
+  },
+  {
+   "path": "results/eap_ig_inputs_gpt2_ioi.json",
+   "bytes": 2379252,
+   "sha256": "aefa907bc931816a344871d1757723e67bd5568596087cc0219ba81af21487d7",
+   "modified": "2026-12-29T10:26:51"
+  },
+  {
+   "path": "results/edge_along_path.json",
+   "bytes": 21039,
+   "sha256": "995036f7d34d7c9b372fac09639fe0bba99d321cfbe07557da94719d1356d978",
+   "modified": "2026-12-30T03:31:21"
+  },
+  {
+   "path": "results/edge_along_path.log",
+   "bytes": 1639,
+   "sha256": "183549e5fdfa5acf9346114fb589f24c4e885f71ce021ff0119c4a5135fb593a",
+   "modified": "2026-12-30T03:31:21"
+  },
+  {
+   "path": "results/edge_along_path_queue.log",
+   "bytes": 63,
+   "sha256": "be876e5dd70a3ac258121ee9b8ad78dd0e2a3843edf13459936e39b60d91a80b",
+   "modified": "2026-12-30T03:31:22"
+  },
+  {
+   "path": "results/events.jsonl",
+   "bytes": 21587,
+   "sha256": "5714ec85b10bfde31e1277266a5a3cca5d85d1cd404ce5ca658ab99b96bdf4d4",
+   "modified": "2026-12-30T04:02:09"
+  },
+  {
+   "path": "results/loss_or_model.json",
+   "bytes": 65626,
+   "sha256": "221734c7f315a4398aa6b33c7f184e81e6d6cfc39e9b1cf043174fa3e8d6b3d3",
+   "modified": "2026-12-30T03:53:58"
+  },
+  {
+   "path": "results/loss_or_model.log",
+   "bytes": 13882,
+   "sha256": "c5d77d4fb5f818706359957849f8be5e7274e0c351c5ff257f645ac713e65233",
+   "modified": "2026-12-30T03:53:59"
+  },
+  {
+   "path": "results/metadata.json",
+   "bytes": 41491,
+   "sha256": "192caf0d21d8491cdb4383b31847d53540cc864658691cbe4c9e3c774c1f3b08",
+   "modified": "2026-12-29T22:19:23"
+  },
+  {
+   "path": "results/near_start_split_seed0.json",
+   "bytes": 1821,
+   "sha256": "5e8c7e71550254ca5421bc1a37b3374f825cd5f234039f6f193d0e4162b722cd",
+   "modified": "2026-12-29T16:29:25"
+  },
+  {
+   "path": "results/reversal_wiring_seed0.json",
+   "bytes": 40905,
+   "sha256": "d968cf01c57bc823fdf215a9d9c3289acca5edf11a4446c41f115e9f59f89c2a",
+   "modified": "2026-12-29T15:11:42"
+  },
+  {
+   "path": "results/reversal_wiring_seed1.json",
+   "bytes": 29215,
+   "sha256": "cf7651789ef9cbae87dd9dbddf0688450e66b34bd9a71eb56e511ad2cffe488c",
+   "modified": "2026-12-29T21:11:03"
+  },
+  {
+   "path": "results/reversal_wiring_seed1.log",
+   "bytes": 1347,
+   "sha256": "87c77128baffd61841f8332cbaed62773377762f7198d32288599741934e077c",
+   "modified": "2026-12-29T21:11:03"
+  },
+  {
+   "path": "results/reversal_wiring_seed2.json",
+   "bytes": 36029,
+   "sha256": "04473892fa68f53bd4071dbb593f3443612edc238495acb232797f0b3992be94",
+   "modified": "2026-12-30T01:53:36"
+  },
+  {
+   "path": "results/reversal_wiring_seed2.log",
+   "bytes": 1380,
+   "sha256": "7702c1c11c7c7514e3b4d2020c146e4500c33ffa245ec89fe7df452fd6897e48",
+   "modified": "2026-12-30T01:53:36"
+  },
+  {
+   "path": "results/run_seed0.json",
+   "bytes": 105801,
+   "sha256": "b01dd1a00a74469ca953aea2d548c49b95a7ec022802c793d5a8e71a37173dcc",
+   "modified": "2026-12-29T15:07:31"
+  },
+  {
+   "path": "results/run_seed0.log",
+   "bytes": 3763,
+   "sha256": "773cc4b50aa162222f08434af449f38109894fd2cad96100c9b2ede33c75fe25",
+   "modified": "2026-12-30T03:41:21"
+  },
+  {
+   "path": "results/run_seed0.partial.json",
+   "bytes": 49887,
+   "sha256": "533074dbeb5252590ba73127e6658f08885593d417aa34d2f5320d3a9ba6c7a0",
+   "modified": "2026-12-29T14:45:52"
+  },
+  {
+   "path": "results/run_seed1.json",
+   "bytes": 90029,
+   "sha256": "c2929184566542b24b4f5b2e096db8a3e3697c365cba84c9a89e5edd45b0e6ac",
+   "modified": "2026-12-29T21:10:17"
+  },
+  {
+   "path": "results/run_seed1.log",
+   "bytes": 3574,
+   "sha256": "0e14d0b2f7f5e56114a169f53e66f866f473e535e25095d5eec30731b26690ae",
+   "modified": "2026-12-29T21:10:17"
+  },
+  {
+   "path": "results/run_seed1.partial.json",
+   "bytes": 44558,
+   "sha256": "cfca48dc987c6a27e490d43748e31521e447d71b5b5f3b44838a4597f4037b33",
+   "modified": "2026-12-29T20:51:14"
+  },
+  {
+   "path": "results/run_seed2.json",
+   "bytes": 95926,
+   "sha256": "d5eb5a95d853d97075a3e74b1e426dee3502b3c8dac87282a8c2552c27f94cc7",
+   "modified": "2026-12-30T01:52:38"
+  },
+  {
+   "path": "results/run_seed2.log",
+   "bytes": 3574,
+   "sha256": "1a5fb552a5f89954d5fc7bd98ebe1d834bca51b2944fcf4c7a2c2cecbe644161",
+   "modified": "2026-12-30T01:52:38"
+  },
+  {
+   "path": "results/run_seed2.partial.json",
+   "bytes": 46139,
+   "sha256": "282ce590af6b2917ceb8d88d3eb0f4a056f8bc468a74b16476f8a1985def36d2",
+   "modified": "2026-12-30T01:35:48"
+  },
+  {
+   "path": "results/run_seeds.log",
+   "bytes": 587,
+   "sha256": "280c769e5d42a1baabdee59e1ee36a2b826cd1a891a78158eb922ad50be9d768",
+   "modified": "2026-12-30T02:24:58"
+  },
+  {
+   "path": "results/split_all_swaps_seed0.json",
+   "bytes": 88089,
+   "sha256": "89f5f005c2088f3e869acbec19308a7a4e44d77724985c56bbdef7c5824c8031",
+   "modified": "2026-12-29T16:06:58"
+  },
+  {
+   "path": "results/split_all_swaps_seed0.log",
+   "bytes": 4467,
+   "sha256": "a467fe0e367374d4c3426e9f99f041bd3914cb6e0b90d15e6cfb8e8ecbfd1c63",
+   "modified": "2026-12-29T16:06:58"
+  },
+  {
+   "path": "results/split_all_swaps_seed1.json",
+   "bytes": 73503,
+   "sha256": "f0315542e1215f3f628d69b49bf96dabcca4d2d3397aedf4c18c092c54b9132b",
+   "modified": "2026-12-29T21:48:28"
+  },
+  {
+   "path": "results/split_all_swaps_seed1.log",
+   "bytes": 3863,
+   "sha256": "9655caf221270cd6abab9f2c23bcc14cab37a55f30811848d5e0e692a6ba36a5",
+   "modified": "2026-12-29T21:48:28"
+  },
+  {
+   "path": "results/split_all_swaps_seed2.json",
+   "bytes": 78125,
+   "sha256": "bfd11007a4650fbc7a1ce4ac40d50bbb2d9f0261b67028bcf919aa737094fa9d",
+   "modified": "2026-12-30T02:24:53"
+  },
+  {
+   "path": "results/split_all_swaps_seed2.log",
+   "bytes": 4054,
+   "sha256": "09627146d79c2c006fb7a307fbe1cb09611b060aac39961fa30602219f738f6e",
+   "modified": "2026-12-30T02:24:53"
+  },
+  {
+   "path": "results/split_reversals_seed0.json",
+   "bytes": 28852,
+   "sha256": "030603844eefc2f78a9ff5af9e36d7dec47531148e38ac9e1d1374e1cc7d1999",
+   "modified": "2026-12-29T15:36:46"
+  },
+  {
+   "path": "results/split_reversals_seed0.log",
+   "bytes": 7586,
+   "sha256": "396e975c50594ed3566cea595bbc97efe709704fd5e16534cf8f267bf741d8a4",
+   "modified": "2026-12-29T15:36:46"
+  },
+  {
+   "path": "results/split_reversals_seed1.json",
+   "bytes": 18661,
+   "sha256": "37f483d4baad5b1d7f157a3ee4e528f11614b33fc9457a63a523fbf27e3f14e7",
+   "modified": "2026-12-29T21:19:48"
+  },
+  {
+   "path": "results/split_reversals_seed1.log",
+   "bytes": 5295,
+   "sha256": "7db66752114c7153e8bd3facd085a5295ee90230380b6c0663e881e3056eac14",
+   "modified": "2026-12-29T21:19:48"
+  },
+  {
+   "path": "results/split_reversals_seed2.json",
+   "bytes": 18282,
+   "sha256": "abb00ee2f54b962cb2cb8ec1d19b2eecf5d60f56fba9b9590e395c87b5cb5fa7",
+   "modified": "2026-12-30T02:00:31"
+  },
+  {
+   "path": "results/split_reversals_seed2.log",
+   "bytes": 5122,
+   "sha256": "692dd37911608a8ef8d13f689fbfcbab16a38a7fb75c4a52f8e467247ec0f4b4",
+   "modified": "2026-12-30T02:00:31"
+  },
+  {
+   "path": "results/switch_off_queue.log",
+   "bytes": 63,
+   "sha256": "6430f8bf969e7bae35cfbed42a948a0cfef005b9c92aecd7e899f53d54c354c6",
+   "modified": "2026-12-30T03:13:51"
+  },
+  {
+   "path": "results/switch_off_seed0.json",
+   "bytes": 107654,
+   "sha256": "f0aa682acfab085e717dbc86614cd5daebae353089d0beadc9a4d6f95bc5f318",
+   "modified": "2026-12-30T03:13:50"
+  },
+  {
+   "path": "results/switch_off_seed0.log",
+   "bytes": 4325,
+   "sha256": "f5e81ea2a1a1b2c5cf32ba6f43f0c4f5219efe5f0ed2acd0b0515f6f00b6ad11",
+   "modified": "2026-12-30T03:13:50"
+  }
+ ]
+}

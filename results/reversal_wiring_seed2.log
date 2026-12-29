@@ -1,0 +1,67 @@
+W1230 01:52:42.705000 77509 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9333.99it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+{
+ "replayable": 67,
+ "same_wiring": {
+  "n": 38,
+  "strict_reversals": 12,
+  "kinds": {
+   "close": 8,
+   "magnitude": 15,
+   "sign": 15
+  }
+ },
+ "different_wiring": {
+  "n": 29,
+  "strict_reversals": 10,
+  "kinds": {
+   "magnitude": 18,
+   "sign": 10,
+   "close": 1
+  }
+ },
+ "strict_reversals_by_mechanism": {
+  "same_wiring": 12,
+  "added_edges_all_inactive_at_start": 2,
+  "added_edges_all_active_at_start": 20,
+  "removed_edges_active_at_start_but_not_in_context": 0
+ },
+ "by_distance_same_wiring": {
+  "0-15": {
+   "n": 14,
+   "strict_reversals": 4,
+   "kinds": {
+    "close": 6,
+    "magnitude": 4,
+    "sign": 4
+   }
+  },
+  "15-30": {
+   "n": 6,
+   "strict_reversals": 3,
+   "kinds": {
+    "sign": 4,
+    "magnitude": 1,
+    "close": 1
+   }
+  },
+  "30-60": {
+   "n": 8,
+   "strict_reversals": 3,
+   "kinds": {
+    "sign": 4,
+    "magnitude": 4
+   }
+  },
+  "60-1000000000": {
+   "n": 10,
+   "strict_reversals": 2,
+   "kinds": {
+    "magnitude": 6,
+    "sign": 3,
+    "close": 1
+   }
+  }
+ }
+}

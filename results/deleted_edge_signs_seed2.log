@@ -1,0 +1,58 @@
+W1230 02:24:57.175000 24434 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+{
+ "first": 25,
+ "early_deletion_swaps": 17,
+ "deleted_edges": 22,
+ "deleted_edges_in_start": 21,
+ "negative_share_deleted": 0.5,
+ "negative_share_start": 0.3888888888888889,
+ "negative_in_start": 63,
+ "abs_ranks_deleted": [
+  9,
+  17,
+  26,
+  30,
+  45,
+  50,
+  57,
+  80,
+  81,
+  83,
+  92,
+  99,
+  104,
+  107,
+  118,
+  121,
+  137,
+  150,
+  151,
+  153,
+  162
+ ],
+ "single_edge_swaps": 12,
+ "removal_gain_share_from_negative_single_edges": 0.9518105060552345,
+ "branch": "neither: report the two shares"
+}
+k=  1 edge [127, 409] score -0.0162 rank 30 swap removal +0.1765 (1 removed)
+k=  2 edge [127, 372] score -0.0103 rank 57 swap removal +0.1729 (1 removed)
+k=  3 edge [124, 377] score -0.0279 rank 17 swap removal +0.1676 (2 removed)
+k=  3 edge [71, 286] score +0.0085 rank 80 swap removal +0.1676 (2 removed)
+k=  4 edge [13, 433] score -0.0071 rank 99 swap removal +0.0850 (1 removed)
+k=  5 edge [2, 36] score -0.0067 rank 104 swap removal +0.1748 (1 removed)
+k=  6 edge [127, 377] score -0.0530 rank 9 swap removal +0.3815 (1 removed)
+k=  7 edge [2, 231] score +0.0082 rank 83 swap removal +0.0075 (1 removed)
+k=  8 edge [91, 330] score -0.0040 rank 153 swap removal +0.0163 (2 removed)
+k=  8 edge [0, 28] score +0.0066 rank 107 swap removal +0.0163 (2 removed)
+k=  9 edge [115, 417] score -0.0115 rank 45 swap removal +0.0235 (2 removed)
+k=  9 edge [39, 184] score -0.0041 rank 151 swap removal +0.0235 (2 removed)
+k= 10 edge [137, 417] score -0.0055 rank 121 swap removal +0.0131 (1 removed)
+k= 12 edge [26, 231] score +0.0056 rank 118 swap removal +0.0259 (1 removed)
+k= 14 edge [39, 194] score +0.0037 rank 162 swap removal +0.0107 (1 removed)
+k= 15 edge [115, 372] score +0.0048 rank 137 swap removal +0.0120 (2 removed)
+k= 15 edge [88, 260] score +0.0042 rank 150 swap removal +0.0120 (2 removed)
+k= 16 edge [79, 286] score +0.0084 rank 81 swap removal +0.0016 (2 removed)
+k= 16 edge [127, 406] score +0.0111 rank 50 swap removal +0.0016 (2 removed)
+k= 18 edge [141, 417] score -0.0200 rank 26 swap removal +0.0140 (1 removed)
+k= 20 edge [26, 330] score +0.0024 rank None swap removal +0.0060 (1 removed)
+k= 24 edge [95, 444] score +0.0078 rank 92 swap removal +0.0015 (1 removed)

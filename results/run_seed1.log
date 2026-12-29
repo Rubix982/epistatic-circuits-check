@@ -1,0 +1,42 @@
+W1229 16:17:33.438000 65371 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 7793.66it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+warm start: 162 edges (B)
+cached 1000 training prompts in 99s
+one circuit scored in 4.08s
+generation 25: loss 1.4557, 12 accepted, 126 circuits scored, 1 cached (406s)
+generation 50: loss 1.3215, 33 accepted, 251 circuits scored, 1 cached (861s)
+generation 75: loss 1.2861, 44 accepted, 376 circuits scored, 1 cached (1331s)
+generation 100: loss 1.2588, 53 accepted, 501 circuits scored, 1 cached (1820s)
+generation 125: loss 1.2304, 65 accepted, 626 circuits scored, 1 cached (2276s)
+generation 150: loss 1.2188, 73 accepted, 751 circuits scored, 1 cached (2744s)
+generation 175: loss 1.2131, 80 accepted, 876 circuits scored, 1 cached (3337s)
+generation 200: loss 1.2114, 86 accepted, 1001 circuits scored, 1 cached (3801s)
+generation 225: loss 1.1984, 93 accepted, 1126 circuits scored, 1 cached (4284s)
+generation 250: loss 1.1879, 99 accepted, 1251 circuits scored, 1 cached (4754s)
+generation 275: loss 1.1737, 105 accepted, 1376 circuits scored, 1 cached (5223s)
+generation 300: loss 1.1701, 111 accepted, 1501 circuits scored, 1 cached (5643s)
+generation 325: loss 1.1660, 116 accepted, 1626 circuits scored, 1 cached (6058s)
+generation 350: loss 1.1595, 122 accepted, 1751 circuits scored, 1 cached (6520s)
+generation 375: loss 1.1547, 125 accepted, 1876 circuits scored, 1 cached (6946s)
+generation 400: loss 1.1499, 132 accepted, 2001 circuits scored, 1 cached (7386s)
+generation 425: loss 1.1475, 134 accepted, 2125 circuits scored, 2 cached (7809s)
+generation 450: loss 1.1408, 139 accepted, 2250 circuits scored, 2 cached (8236s)
+generation 475: loss 1.1360, 145 accepted, 2375 circuits scored, 2 cached (8652s)
+generation 500: loss 1.1316, 150 accepted, 2499 circuits scored, 3 cached (9059s)
+generation 525: loss 1.1199, 155 accepted, 2623 circuits scored, 4 cached (9466s)
+generation 550: loss 1.1159, 160 accepted, 2748 circuits scored, 4 cached (9870s)
+generation 575: loss 1.1113, 164 accepted, 2873 circuits scored, 4 cached (10280s)
+generation 600: loss 1.1051, 170 accepted, 2997 circuits scored, 5 cached (10697s)
+generation 625: loss 1.1035, 173 accepted, 3122 circuits scored, 5 cached (11116s)
+generation 650: loss 1.0980, 178 accepted, 3247 circuits scored, 5 cached (12415s)
+generation 675: loss 1.0946, 182 accepted, 3372 circuits scored, 5 cached (13713s)
+generation 700: loss 1.0933, 183 accepted, 3497 circuits scored, 5 cached (14205s)
+generation 725: loss 1.0926, 185 accepted, 3622 circuits scored, 5 cached (14727s)
+generation 750: loss 1.0904, 187 accepted, 3747 circuits scored, 5 cached (15265s)
+generation 775: loss 1.0877, 190 accepted, 3872 circuits scored, 5 cached (15809s)
+generation 800: loss 1.0740, 194 accepted, 3997 circuits scored, 5 cached (16309s)
+search done: loss 2.7500 -> 1.0740, 194 accepted
+replay (986s): 54 of 194 replayable; 25 reverse sign, 23 beyond 2 SE (0.42592592592592593)
+held out: {'full_mean': 4.109654903411865, 'empty_mean': -2.942507743835449, 'warm_start': {'faithfulness': 0.5253062844276428, 'mae': 3.357132911682129, 'active_edges': 146}, 'final': {'faithfulness': 0.9286084175109863, 'mae': 1.2303886413574219, 'active_edges': 159}}
+verdict: holds: at least 10% of replayable accepted mutations strictly reversed

@@ -1,0 +1,87 @@
+W1229 21:19:53.299000 80346 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8495.37it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+cached training prompts in 137s
+k= 10 gain +0.0168 = removal +0.0193 + addition -0.0038 | running removal share 0.963 (88s, 21 scored)
+k= 20 gain +0.0217 = removal +0.0210 + addition +0.0007 | running removal share 0.958 (165s, 40 scored)
+k= 30 gain +0.0028 = removal +0.0027 + addition +0.0003 | running removal share 0.946 (251s, 60 scored)
+k= 40 gain +0.0018 = removal +0.0000 + addition +0.0020 | running removal share 0.940 (339s, 79 scored)
+k= 50 gain +0.0011 = removal -0.0002 + addition +0.0014 | running removal share 0.921 (423s, 97 scored)
+k= 60 gain +0.0013 = removal +0.0011 + addition +0.0002 | running removal share 0.915 (507s, 116 scored)
+k= 70 gain +0.0045 = removal +0.0044 + addition +0.0001 | running removal share 0.906 (587s, 134 scored)
+k= 80 gain +0.0003 = removal +0.0003 + addition -0.0000 | running removal share 0.903 (658s, 150 scored)
+k= 90 gain +0.0034 = removal -0.0002 + addition +0.0033 | running removal share 0.894 (725s, 165 scored)
+k=100 gain +0.0059 = removal -0.0020 + addition +0.0072 | running removal share 0.882 (801s, 182 scored)
+k=110 gain +0.0000 = removal +0.0000 + addition +0.0000 | running removal share 0.876 (877s, 199 scored)
+k=120 gain +0.0036 = removal +0.0000 + addition +0.0036 | running removal share 0.871 (946s, 214 scored)
+k=130 gain +0.0002 = removal +0.0004 + addition -0.0001 | running removal share 0.866 (1034s, 233 scored)
+k=140 gain +0.0019 = removal -0.0034 + addition +0.0028 | running removal share 0.856 (1122s, 253 scored)
+k=150 gain +0.0033 = removal -0.0000 + addition +0.0033 | running removal share 0.848 (1206s, 273 scored)
+k=160 gain +0.0002 = removal -0.0001 + addition +0.0004 | running removal share 0.841 (1285s, 291 scored)
+k=170 gain +0.0026 = removal +0.0025 + addition +0.0000 | running removal share 0.835 (1385s, 309 scored)
+k=180 gain +0.0023 = removal -0.0002 + addition +0.0025 | running removal share 0.830 (1466s, 329 scored)
+k=190 gain +0.0008 = removal -0.0020 + addition +0.0025 | running removal share 0.824 (1540s, 348 scored)
+k=194 gain +0.0035 = removal +0.0003 + addition +0.0040 | running removal share 0.815 (1570s, 356 scored)
+{
+ "swaps": 194,
+ "total_gain": 1.6760034561157227,
+ "removal_sum": 1.3652046918869019,
+ "addition_sum": 0.2763596773147583,
+ "interaction_sum": 0.0344390869140625,
+ "removal_share": 0.8145595922879999,
+ "addition_share": 0.16489206887153135,
+ "deletion_driven": 64,
+ "addition_driven": 130,
+ "both": 3,
+ "removal_changes_active": 160,
+ "addition_changes_active": 194,
+ "removal_share_first_50": 0.9208995164891207,
+ "removal_share_after_50": 0.006717552770944658,
+ "rebuild_checks": [
+  {
+   "k": 1,
+   "rebuilt": 2.750028371810913,
+   "logged": 2.750028371810913
+  },
+  {
+   "k": 26,
+   "rebuilt": 1.355648398399353,
+   "logged": 1.355648398399353
+  },
+  {
+   "k": 51,
+   "rebuilt": 1.2689818143844604,
+   "logged": 1.2689818143844604
+  },
+  {
+   "k": 76,
+   "rebuilt": 1.2184722423553467,
+   "logged": 1.2184722423553467
+  },
+  {
+   "k": 101,
+   "rebuilt": 1.18193519115448,
+   "logged": 1.18193519115448
+  },
+  {
+   "k": 126,
+   "rebuilt": 1.1546905040740967,
+   "logged": 1.1546905040740967
+  },
+  {
+   "k": 151,
+   "rebuilt": 1.1316206455230713,
+   "logged": 1.1316206455230713
+  },
+  {
+   "k": 176,
+   "rebuilt": 1.1030696630477905,
+   "logged": 1.1030696630477905
+  }
+ ],
+ "max_rebuild_gap": 0.0,
+ "evaluations": 356,
+ "cache_hits": 6,
+ "seconds": 1569.8094403743744,
+ "branch": "deletion: removals carry at least two thirds of the gain"
+}

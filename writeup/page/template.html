@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Most of the epistasis in GPT-2's circuit search comes from the loss, not the circuit</title>
+<meta name="description" content="A claim check of 'Evolutionary Search for Epistatic Circuits in LLMs' on GPT-2 small: replaying the swaps the search kept on the circuit it started from.">
+<meta name="claude:search" content="A research writeup checking the paper Evolutionary Search for Epistatic Circuits in LLMs on GPT-2 small. It replays every swap the paper's circuit search kept on the starting circuit, finds that a large share make that circuit worse, and shows that most of these are deletions of edges the starting circuit relied on. Interactive charts over three search seeds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Figtree:wght@400;500&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark;scroll-padding-top:20px}
+body{margin:0;background:#0c0e13;color:#e3e6ee;font:19px/1.7 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:#9cc8ff;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,.hit:focus-visible{outline:2px solid #f2f4f8;outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,18px)}
+.prose{max-width:72ch}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;font-weight:600;color:#f2f4f8;margin:0}
+.mono{font-family:"Martian Mono",ui-monospace,monospace}
+section{padding-block:clamp(44px,6vw,76px);border-top:1px solid #1d2230}
+
+.top{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:baseline;padding-block:22px;font-size:15px;color:#aab1c2}
+.top b{font-weight:500;color:#e3e6ee}
+.top a{color:#aab1c2}
+header.hero{padding-block:clamp(28px,4vw,52px) 30px}
+.hero h1{font-size:clamp(34px,4.6vw,60px);line-height:1.08;max-width:22ch;margin-bottom:24px}
+.sub{font-size:clamp(20px,1.7vw,23px);line-height:1.6;max-width:66ch;margin:0;color:#e9ecf3}
+
+/* the lightbox */
+.box{background:#080a0e;border:1px solid #1b2030;border-radius:14px;padding:clamp(14px,2vw,26px);margin-top:36px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.steps button,.seedpick button,.rangebox button{font:500 16px/1.2 Figtree,system-ui,sans-serif;color:#cfd4e0;background:#11151e;border:1px solid #2b3244;border-radius:999px;padding:9px 16px;cursor:pointer}
+.steps button[aria-pressed="true"],.seedpick button[aria-pressed="true"]{background:#e9ecf3;color:#0c0e13;border-color:#e9ecf3}
+.statebar{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:baseline;margin:4px 0 6px}
+.statebar .stat{display:flex;align-items:baseline;gap:16px;flex:1 1 300px}
+.statebar .stat .lossnum{flex:none}
+.statebar .stat span:last-child{flex:1 1 auto;min-width:0}
+.statebar .lossnum{font:400 clamp(26px,2.6vw,34px)/1.1 "Martian Mono",ui-monospace,monospace;color:#f2f4f8}
+.statebar span{font-size:16px;color:#aab1c2}
+.statetext{font-size:18px;line-height:1.6;max-width:78ch;margin:6px 0 0;min-height:3.2em}
+svg{display:block;width:100%}
+
+/* claims board */
+.claims{width:100%;border-collapse:collapse;font-size:17px;margin-top:26px}
+.claims th{font:500 14px/1.4 "Martian Mono",ui-monospace,monospace;color:#8f97aa;text-align:left;padding:0 14px 10px 0;text-transform:uppercase;letter-spacing:.04em}
+.claims td{padding:16px 14px 16px 0;border-top:1px solid #1d2230;vertical-align:top;line-height:1.55}
+.claims td:first-child{width:46%}
+.claims q{color:#f2f4f8}
+.claims .where{display:block;font-size:14px;color:#8f97aa;margin-top:6px}
+.chip{display:inline-block;font:400 13px/1.2 "Martian Mono",ui-monospace,monospace;padding:6px 10px;border-radius:6px;border:1px solid #3a4256;color:#e3e6ee;white-space:nowrap}
+.chip.hold{border-color:#00a888;color:#7fe0c9}
+.chip.weak{border-color:#e76624;color:#ffb08a}
+.chip.pending{border-style:dashed;color:#aab1c2}
+
+/* findings list */
+ol.findings{margin:24px 0 0;padding:0;list-style:none;counter-reset:f}
+ol.findings li{counter-increment:f;display:grid;grid-template-columns:2.4em 1fr;gap:0 10px;padding:12px 0;border-top:1px solid #1d2230;font-size:19px;line-height:1.5}
+ol.findings li::before{content:counter(f);font:400 18px/1.5 "Martian Mono",ui-monospace,monospace;color:#8f97aa}
+ol.findings a{color:#e9ecf3;text-decoration:none}
+ol.findings a:hover{text-decoration:underline}
+.seednote{font-size:16px;color:#aab1c2;margin-top:18px}
+
+.measures{border:1px solid #2b3244;border-radius:12px;padding:22px 26px;background:#0f121a;max-width:86ch}
+.measures h2{font-size:24px;margin-bottom:12px}
+.measures p{margin:0 0 12px;font-size:18px}
+.measures p:last-child{margin:0}
+
+/* finding sections */
+.finding h2{font-size:clamp(24px,2.3vw,31px);line-height:1.3;max-width:40ch;margin-bottom:12px}
+.finding .num{display:block;font:400 15px/1 "Martian Mono",ui-monospace,monospace;color:#8f97aa;margin-bottom:14px}
+.finding .lead{font-size:18px;max-width:72ch;margin:0 0 18px;color:#d5d9e3}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 12px;font-size:16px;color:#aab1c2}
+.seedpick{display:flex;gap:8px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 8px;padding:0;list-style:none;font-size:16px;color:#cfd4e0}
+.legend li{display:flex;align-items:center;gap:9px}
+.legend svg{width:auto;flex:none}
+figure{margin:0}
+.plot{background:#080a0e;border-radius:12px;padding:8px 6px}
+figcaption{font-size:16.5px;line-height:1.65;margin-top:16px;max-width:86ch;color:#c8cdd8}
+figcaption b{font-weight:500;color:#f2f4f8}
+.kind{font:400 13px/1 "Martian Mono",ui-monospace,monospace;color:#8f97aa;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.two h3{font:500 16px/1.4 Figtree,system-ui,sans-serif;color:#cfd4e0;margin:0 0 6px}
+.readout{font:400 16px/1.6 "Martian Mono",ui-monospace,monospace;color:#e3e6ee}
+.rangebox{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0;font-size:16px;color:#cfd4e0}
+.rangebox input[type=range]{width:min(320px,70vw);accent-color:#e9ecf3}
+details.table{margin-top:14px}
+details.table summary{cursor:pointer;font-size:16px;color:#aab1c2;padding:6px 0}
+.scroll{overflow-x:auto}
+table.data{border-collapse:collapse;font-size:14.5px;width:100%;min-width:720px}
+table.data th,table.data td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #1d2230;vertical-align:top}
+table.data th{font-weight:500;color:#aab1c2}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:"Martian Mono",ui-monospace,monospace;font-size:13.5px}
+
+.example{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px;margin-top:22px}
+.example div{border-top:2px solid #2b3244;padding-top:12px}
+.example b{display:block;font:400 14px/1.4 "Martian Mono",ui-monospace,monospace;color:#8f97aa;margin-bottom:6px;font-weight:400}
+.example p{margin:0;font-size:18px}
+
+.board{width:100%;border-collapse:collapse;font-size:16px;margin-top:22px}
+.board th{font:500 13px/1.4 "Martian Mono",ui-monospace,monospace;color:#8f97aa;text-align:left;padding:0 14px 10px 0;text-transform:uppercase;letter-spacing:.04em}
+.board td{padding:14px 14px 14px 0;border-top:1px solid #1d2230;vertical-align:top;line-height:1.55}
+.board td:first-child{white-space:nowrap;font-family:"Martian Mono",ui-monospace,monospace;font-size:14px;color:#8f97aa}
+.board details summary{cursor:pointer;color:#e3e6ee}
+.board .when{display:block;font-size:13.5px;color:#8f97aa;margin-top:4px}
+ol.plain,ul.plain{padding-left:1.2em;margin:16px 0 0;max-width:80ch}
+ol.plain li,ul.plain li{margin:0 0 12px}
+details.method summary{cursor:pointer;font-size:20px;padding:8px 0;color:#f2f4f8}
+details.method dl{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:10px 22px;font-size:16.5px;margin:18px 0 0}
+details.method dt{color:#8f97aa}
+details.method dd{margin:0}
+.cite{font:400 14px/1.6 "Martian Mono",ui-monospace,monospace;background:#0f121a;border:1px solid #1d2230;border-radius:10px;padding:14px 16px;overflow-x:auto;white-space:pre}
+footer{padding-block:40px 70px;font-size:15px;color:#8f97aa}
+
+button.term{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1.5px dotted #8f97aa;cursor:help}
+#pop{position:absolute;z-index:20;max-width:min(380px,90vw);background:#f2f4f8;color:#111;font:16px/1.55 Figtree,system-ui,sans-serif;padding:12px 14px;border-radius:10px;box-shadow:0 8px 30px #000a;display:none}
+#pop b{font-weight:600}
+#tip{position:fixed;z-index:30;pointer-events:none;background:#f2f4f8;color:#111;font:15px/1.5 Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:8px;max-width:340px;display:none;box-shadow:0 6px 24px #0009}
+#tip b{font-weight:600}
+@media (max-width:640px){
+  body{font-size:18px}
+  .claims td:first-child{width:auto}
+  .claims,.claims tbody,.claims tr,.claims td{display:block}
+  .claims thead{display:none}
+  .claims td{border:0;padding:4px 0}
+  .claims tr{border-top:1px solid #1d2230;padding:14px 0}
+  .board td:first-child{white-space:normal}
+  .board thead{display:none}
+  .board,.board tbody,.board tr,.board td{display:block}
+  .board tr{border-top:1px solid #1d2230;padding:12px 0}
+  .board td{border:0;padding:4px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap top"><b>Open Concept Lab</b><span>Claim check · 30 December 2026</span><a href="https://arxiv.org/abs/2612.35760">The paper</a><a href="{{repo}}">Code and results</a></div>
+
+<header class="wrap hero">
+  <h1>Most of the epistasis in GPT-2's circuit search comes from the loss, not the circuit</h1>
+  <p class="sub">I replayed each swap a new paper's circuit search kept on GPT-2 small (the IOI task, circuits of 162 edges) on the circuit it started from: {{pool_share}}% of those that could be replayed make that circuit worse ({{pool_strict}} of {{pool_n}}, {{seed_word}}), against 14% in the paper's own model. Most of that comes from the loss counting the gap to the full model's logit difference without its sign: the starting circuit gives too little on {{below0}}% of prompts, every one of the {{n9}} swaps lowers it on average, and moving each swap's own effect at the start to where it was kept reproduces {{ls}}% of the reversal ({{ls_other}}% measured the other way round).</p>
+
+  <div class="box" id="lightbox">
+    <div class="steps" role="group" aria-label="Steps of the search">
+      <button type="button" data-st="0" aria-pressed="true">1 · The starting circuit</button>
+      <button type="button" data-st="1" aria-pressed="false">2 · Swap 7</button>
+      <button type="button" data-st="2" aria-pressed="false">3 · Swap 19</button>
+    </div>
+    <div class="statebar"><div class="stat"><span class="lossnum" id="lossnum">{{loss0}}</span><span>the paper's loss on 1,000 training prompts (lower is better; seed 0)</span></div><div class="stat"><span class="lossnum" id="abovenum"></span><span>of prompts on which the circuit's logit difference is above the full model's</span></div></div>
+    <svg id="circ" role="img" aria-label="GPT-2 small's 144 attention heads drawn as a grid by layer, with the circuit's edges as lines into the output"></svg>
+    <p class="statetext" id="statetext"></p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,2.6vw,34px)">What the paper claims, and what I found in GPT-2</h2>
+    <p class="prose" style="margin:14px 0 0;font-size:18px">Chawla, Boccarella and Lovato, <a href="https://arxiv.org/abs/2612.35760">"Evolutionary Search for Epistatic Circuits in LLMs"</a>, arXiv 2612.35760, 21 December 2026. The paper measures claims 2 to 5 only in Qwen-2.5-0.5B. That is why I tested them on GPT-2. Quotes are copied from the paper and checked by the build script.</p>
+    <table class="claims">
+      <thead><tr><th>The paper says</th><th>What I found in GPT-2 small (IOI, 0.5%)</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>GPT-2 IOI at 0.5%: <button class="term" data-t="faith">faithfulness</button> rises from <button class="term" data-t="eapig">EAP-IG</button>'s 0.53 to <q>{{Q1}}</q><span class="where">{{Q1where}}</span></td><td>{{f0}} to {{f1_lo}}–{{f1_hi}} on 1,000 held-out prompts, {{seed_word}}</td><td><span class="chip hold">reproduced</span></td></tr>
+        <tr><td><q>{{Q2}}</q><span class="where">{{Q2where}}. Of 167 replayable mutations, 44 reverse and 24 by more than two standard errors (14%).</span></td><td>{{pool_strict}} of {{pool_n}} ({{pool_share}}%) by more than two standard errors</td><td><span class="chip hold">holds, larger</span></td></tr>
+        <tr><td><q>{{Q3}}</q><span class="where">{{Q3where}}</span></td><td>{{near_b}} for the first {{near_bn}} swaps, {{near_a}} for the next {{near_an}}, in seed 0. It drops at one large early swap, not with distance.</td><td><span class="chip hold">holds, sooner</span></td></tr>
+        <tr><td><q>{{Q4}}</q> The paper reports rank correlation 0.92 over 463 pairs, and 50 pairs (11%) where the later swap hurts if made first.<span class="where">{{Q4where}}</span></td><td id="claim4">computed below</td><td><span class="chip weak">weaker</span></td></tr>
+        <tr><td><q>{{Q5}}</q><span class="where">{{Q5where}}</span></td><td>True of the paper's loss. But most of it comes from where the circuit sits relative to the full model, not from what the edges do: moving each swap's effect at the start to where it was kept reproduces {{ls}}% of the reversal ({{ls_other}}% the other way round). Finding 5.</td><td><span class="chip weak">true of the loss</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,2.6vw,34px)">Findings</h2>
+    <ol class="findings">
+      <li><a href="#f1">{{F1}}</a></li>
+      <li><a href="#f2">{{F2}}</a></li>
+      <li><a href="#f3">{{F3}}</a></li>
+      <li><a href="#f4">{{F4}}</a></li>
+      <li><a href="#fl">{{F5}}</a></li>
+      <li><a href="#f5">{{F6}}</a></li>
+      <li><a href="#f6">{{F7}}</a></li>
+      <li><a href="#f7">{{F8}}</a></li>
+    </ol>
+    <p class="seednote">Headings pool the seeds. Each chart shows one seed at a time; pick it above the chart. {{seeds_note}}</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="measures">
+      <h2>What the numbers measure</h2>
+      <p>The search starts from a <button class="term" data-t="circuit">circuit</button> of 162 <button class="term" data-t="edge">edges</button> in GPT-2 small, chosen by <button class="term" data-t="eapig">EAP-IG</button> as the <button class="term" data-t="mib">MIB</button> benchmark does, and improves it one <button class="term" data-t="swap">swap</button> at a time. A swap's <b>effect</b> is how much it lowers the paper's loss: the average gap, over 1,000 <button class="term" data-t="ioi">IOI</button> prompts, between the circuit's <button class="term" data-t="ld">logit difference</button> and the full model's. The gap is taken without its sign, so a circuit that gives too little logit difference and one that gives too much are penalised alike.</p>
+      <p>To <b>replay</b> a kept swap is to make the same swap on the starting circuit instead, and measure its effect there. A <b>reversal</b> is a swap that helped where the search made it and makes the starting circuit worse by more than two <button class="term" data-t="se">standard errors</button>, paired over the same prompts. This is the paper's test, unchanged.</p>
+      <p>A reversal says a swap's value depends on what else is in the circuit. That is the paper's <button class="term" data-t="epistasis">epistasis</button>. It does not say why. Findings 3 to 8 look for the why.</p>
+    </div>
+  </div>
+</section>
+
+<section class="finding" id="f1">
+  <div class="wrap">
+    <span class="num">Finding 1</span>
+    <h2>{{F1}}</h2>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="f1"></div></div>
+    <figure>
+      <ul class="legend" id="leg1"></ul>
+      <div class="two">
+        <div class="plot"><svg id="c1a" role="img" aria-label="Training loss over 800 generations for each seed"></svg></div>
+        <div class="plot"><svg id="c1b" role="img" aria-label="Held-out faithfulness at the start and at the end of each seed, with the paper's range"></svg></div>
+      </div>
+      <figcaption id="cap1"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f2">
+  <div class="wrap">
+    <span class="num">Finding 2</span>
+    <h2>{{F2}}</h2>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="f2"></div></div>
+    <figure>
+      <div class="plot" style="margin-bottom:14px"><svg id="c2a" role="img" aria-label="Share of replayable swaps that reverse, per seed, pooled, and in the paper"></svg></div>
+      <ul class="legend" id="leg2"></ul>
+      <div class="plot"><svg id="c2b" role="img" aria-label="Each replayable swap: its effect where the search made it against its effect on the starting circuit"></svg></div>
+      <figcaption id="cap2"></figcaption>
+      <details class="table"><summary>The replayed swaps as a table</summary><div class="scroll"><table class="data" id="t2"></table></div></details>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f3">
+  <div class="wrap">
+    <span class="num">Finding 3</span>
+    <h2>{{F3}}</h2>
+    <p class="lead">The search prunes edges that have no path from input to output, so one swap can change different edges in different circuits. These panels set apart the swaps whose changed edges are the same in both circuits.</p>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="f3"></div></div>
+    <figure>
+      <div class="two">
+        <div><h3 id="h3a"></h3><div class="plot"><svg id="c3a" role="img" aria-label="Replay scatter for swaps that change the same edges in both circuits"></svg></div></div>
+        <div><h3 id="h3b"></h3><div class="plot"><svg id="c3b" role="img" aria-label="Replay scatter for swaps whose wiring differs between the circuits"></svg></div></div>
+      </div>
+      <figcaption id="cap3"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f4">
+  <div class="wrap">
+    <span class="num">Finding 4</span>
+    <h2>{{F4}}</h2>
+    <p class="lead">Each reversal is split into its removal alone and its addition alone, measured both at the start and where the search made it.</p>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="f4"></div></div>
+    <figure>
+      <ul class="legend" id="leg4"></ul>
+      <div class="plot"><svg id="c4" role="img" aria-label="For each reversal, the effect of its removal alone at the start and where kept"></svg></div>
+      <figcaption id="cap4"></figcaption>
+      <details class="table"><summary>The reversals as a table</summary><div class="scroll"><table class="data" id="t4"></table></div></details>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="fl">
+  <div class="wrap">
+    <span class="num">Finding 5</span>
+    <h2>{{F5}}</h2>
+    <p class="lead">The loss counts the gap to the full model's logit difference without its sign, so a swap that lowers the logit difference hurts a circuit that gives too little and helps one that gives too much. Geneticists call this global epistasis: changes add up on a hidden trait, here each prompt's logit difference, and a nonlinear map turns the trait into fitness (Otwinowski, McCandlish and Plotkin, 2018).</p>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="fl"></div></div>
+    <figure>
+      <ul class="legend" id="leg9a"></ul>
+      <div class="plot"><svg id="c9a" role="img" aria-label="Share of prompts on which the circuit's logit difference is above the full model's, after each kept swap"></svg></div>
+      <ul class="legend" id="leg9b" style="margin-top:22px"></ul>
+      <div class="plot"><svg id="c9b" role="img" aria-label="For each reversal: its effect at the start, its start effect moved to the circuit where it was kept, and its effect where kept"></svg></div>
+      <figcaption id="cap9"></figcaption>
+      <details class="table"><summary>The reversals as a table</summary><div class="scroll"><table class="data" id="t9"></table></div></details>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f5">
+  <div class="wrap">
+    <span class="num">Finding 6</span>
+    <h2>{{F6}}</h2>
+    <div class="ctrl"><span>Seed</span><div class="seedpick" data-for="f5"></div></div>
+    <figure>
+      <ul class="legend" id="leg5"></ul>
+      <div class="plot"><svg id="c5" role="img" aria-label="Cumulative gain over the kept swaps, from removals and from additions"></svg></div>
+      <div class="rangebox"><label>From swap <input type="range" id="r5a" min="1" value="1"></label><label>to swap <input type="range" id="r5b" min="1"></label><span class="readout" id="ro5"></span></div>
+      <figcaption id="cap5"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f6">
+  <div class="wrap">
+    <span class="num">Finding 7</span>
+    <h2>{{F7}}</h2>
+    <p class="lead">Head 10.7 has two lines in the starting circuit: its output line to the logits, and name mover 9.9's line into its query. Wang et al. (2022) name 10.7 a negative name mover, a head that works against the right answer, so cutting it at either end raises the circuit's logit difference.</p>
+    <figure>
+      <ul class="legend" id="leg6"></ul>
+      <div class="plot"><svg id="c6a" role="img" aria-label="For each seed, the swap that cut each of head 10.7's two lines, and its gain"></svg></div>
+      <div class="plot" id="p6b" style="margin-top:14px"><svg id="c6b" role="img" aria-label="Gain from removing the line still in place, along each seed's path"></svg></div>
+      <figcaption id="cap6"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="finding" id="f7">
+  <div class="wrap">
+    <span class="num">Finding 8</span>
+    <h2>{{F8}}</h2>
+    <figure>
+      <ul class="legend" id="leg7"></ul>
+      <div class="plot"><svg id="c7" role="img" aria-label="The first 15 swaps of seed 0: effect where made against effect at the start"></svg></div>
+      <figcaption id="cap7"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 style="font-size:clamp(24px,2.3vw,31px)">One swap, as the run recorded it</h2>
+    <p class="prose" style="margin:12px 0 0;font-size:18px">Swap 7 of seed 0, the largest single gain in that run. It is a "route" swap: two edges out, two in.</p>
+    <div class="example" id="ex7"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 style="font-size:clamp(24px,2.3vw,31px)">What I expected, written before each result</h2>
+    <p class="prose" style="margin:12px 0 0;font-size:18px">Each test was written into <a href="{{repo}}/blob/main/EXPECTATIONS.md">EXPECTATIONS.md</a> before its result existed, and outcomes were added below it with the time. The file's SHA-256 fingerprint, which changes if any character does, when tests 1–6 were written ({{exp_sha}}…) is in <a href="{{repo}}/blob/main/results/events.jsonl">results/events.jsonl</a>, with the time each later test was written. The chips are my reading of each outcome against what I wrote. Outcomes are quoted from the file as written: in them, numbers like E-005 and T-013 point to the repository's question log (CARD.md and threads.md), and S_6 is the circuit after 6 kept swaps.</p>
+    <div class="scroll"><table class="board" id="board"><thead><tr><th>Test</th><th>What I expected</th><th>What happened</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap prose">
+    <h2 style="font-size:clamp(24px,2.3vw,31px)">How the test changed as it ran</h2>
+    <ol class="plain">
+      <li>MIB's own scorer took 45 seconds per circuit on this laptop, and one seed needs about 4,000. I wrote a scorer that computes only the circuit's own parts. It matches MIB's prompt by prompt to within 3e-5.</li>
+      <li>The first check of that scorer used random circuits. They pruned down to nothing, so the check tested nothing. I redid it with real EAP-IG circuits.</li>
+      <li>I expected 5–20% reversals and got 47% on seed 0. Before believing it, I set apart the reversals that a change in wiring could explain. 17% remained.</li>
+      <li>I guessed the reversals were deletions, wrote that down as a test, and it held: 31 of 36 in seed 0.</li>
+      <li>I asked whether the whole search works by deletion. By the measure I wrote down, yes: 81%. I had also said the additions were "mostly placeholders", and after swap 50 that is false. I narrowed the claim to the early swaps.</li>
+      <li>I guessed the early deletions were edges with negative scores. The answer was in between (57% against 39% of the circuit). The largest deletion was negative, but I saw that after the fact, so I wrote it as predictions for seeds 1 and 2.</li>
+      <li>Seed 1 met those predictions. Seed 2 did not: it never cut head 10.7's line to the output, and kept it to the end. It cut 9.9's line into 10.7's query instead. I added a test of whether that made the output line worthless (card E-008). It did, but over six swaps rather than at one, so the rule I wrote gave neither answer, and finding 7 is worded on what each seed did.</li>
+      <li>Two of my pre-written rules were badly made. One asked for at least 24 deletion-driven reversals, a count sized to seed 0, which seed 1 could not reach with 23 reversals in all. Another was a prediction I had meant to restate seed 0 and never computed on seed 0: worded as it was, seed 0 itself fails it (42%). Both are recorded as written, with the flaw beside them.</li>
+      <li>I measured when each reversed deletion stopped mattering (card E-007). In seed 0, one swap did it for 30 of 31: swap 7, the cut of head 10.7's line to the output. I first wrote that most of those edges had no path through head 10.7; I checked, and 24 of 37 do. Still, a swap that cannot reach an edge can change where the circuit sits relative to the full model, so I wrote down a test of that, with both outcomes, before running it (card E-009). It found most of the reversal is the loss. That changed this page. The earlier headline said an edge the circuit needs at the start can be useless 18 swaps later; the edge in it still moves the logit difference by {{s19_dk}} where it was removed.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap prose">
+    <h2 style="font-size:clamp(24px,2.3vw,31px)">Limits</h2>
+    <ul class="plain">
+      <li>One model, one task, one budget: GPT-2 small, IOI, 162 edges (0.5%). The paper's epistasis numbers are from Qwen-2.5-0.5B at 0.1%, so my comparison crosses both model and budget.</li>
+      <li>{{Seed_word}} of the search, as in the paper's three. Finding 8 is shown on seed 0 only; each seed's large early change comes at a different swap (7, 3 and 6), and a split for each would need a new rule written first.</li>
+      <li>My own scorer, not MIB's: checked equal to within 3e-5 on 10 circuits, run on a CPU in float32.</li>
+      <li>Replays use the 1,000 training prompts, as the paper's do. The 1,000 held-out prompts were used only for faithfulness.</li>
+      <li>The wiring split and the removal and addition splits were designed after the first result. Each wrote its two outcomes down before it ran, but the questions came from the result.</li>
+      <li>Finding 7's reading came after seeing seed 0's data; seeds 1 and 2 were the test of it, and seed 2 failed the prediction as I had written it.</li>
+      <li>Finding 5's split depends on its order: moving the start's effect to where the swap was kept gives {{ls}}%, moving the kept effect to the start {{ls_other}}%, and their average {{ls_avg}}%. The loss is a straight line at the start, where nearly every prompt is below the full model, and bent near the full model's value, which is why the two orders differ. Both say most, not all.</li>
+      <li>Finding 5 covers the {{n9}} strict reversals, not every swap, and was designed after card E-007's result. Its 19 reversals driven by an addition are not clearly either way (87% one way, −2% the other). Whether the paper's own Qwen reversals come from the loss in the same way is untested. {{e007_note}}</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <details class="method">
+      <summary>Method, versions and compute</summary>
+      <dl id="method"></dl>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap prose">
+    <h2 style="font-size:clamp(24px,2.3vw,31px)">Code, data and citation</h2>
+    <ul class="plain">
+      <li>Code, results files, notebook and expectations: <a href="{{repo}}">{{repo}}</a>. The page is built from these results files by <code>writeup/page/build.py</code>, and every number on it comes from one of them:
+        <ul class="plain">
+          <li>The header: <code>results/run_seed0.json</code>, <code>split_reversals_seed0.json</code>, <code>loss_or_model.json</code>.</li>
+          <li>Findings 1 and 2: <code>run_seed{0,1,2}.json</code> (search, replay, held-out test). Finding 3: <code>reversal_wiring_seed*.json</code>. Finding 4: <code>split_reversals_seed*.json</code> and <code>switch_off_seed0.json</code>.</li>
+          <li>Finding 5: <code>loss_or_model.json</code>, from <code>src/loss_or_model.py</code>. Finding 6: <code>split_all_swaps_seed*.json</code>. Finding 7: <code>run_seed*.json</code>, <code>edge_along_path.json</code>, <code>loss_or_model.json</code>. Finding 8: <code>near_start_split_seed0.json</code>.</li>
+        </ul>
+      </li>
+      <li>The paper: <a href="https://arxiv.org/abs/2612.35760">arXiv 2612.35760</a>. It released no code or circuits; the search here follows its Algorithm 1 and Table 2.</li>
+      <li>The benchmark and starting circuits: MIB's circuit track (Mueller et al., 2025). The head names: Wang et al., "Interpretability in the Wild" (2022, <a href="https://arxiv.org/abs/2211.00593">arXiv 2211.00593</a>), Section 3.1.</li>
+      <li>Global epistasis: Otwinowski, McCandlish and Plotkin, "Inferring the shape of global epistasis", PNAS 115 (2018), E7550–E7558, <a href="https://doi.org/10.1073/pnas.1804015115">doi 10.1073/pnas.1804015115</a>.</li>
+    </ul>
+    <div class="cite" style="margin-top:16px">@article{chawla2026epistatic,
+  title   = {Evolutionary Search for Epistatic Circuits in LLMs},
+  author  = {Chawla and Boccarella and Lovato},
+  journal = {arXiv preprint arXiv:2612.35760},
+  year    = {2026}
+}</div>
+  </div>
+</section>
+
+<footer class="wrap">Open Concept Lab · built from the results files on 30 December 2026. {{e008_note}}</footer>
+
+<div id="tip" role="status"></div>
+<div id="pop" role="dialog"></div>
+
+<script>
+{
+const D = /*DATA*/null;
+const SEEDS = D.seeds, S = k => D.S[String(k)];
+const C1 = "#00a888", C2 = "#338ced", C3 = "#e76624";
+const INK = "#c9ced9", DIM = "#3b4357", GRID = "#1a2030", ZERO = "#5b6478", BG = "#080a0e";
+const MONO = "'Martian Mono', ui-monospace, monospace";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const num = v => String(v).replace("-", "−");
+const sg = (v, d = 3) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+const pc = (a, b) => b ? Math.round(100 * a / b) : 0;
+let seed = SEEDS[0];
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+const TIPS = new Map();
+function showTip(x, y, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(x + 16, innerWidth - r.width - 8) + "px";
+  tip.style.top = Math.min(y + 16, innerHeight - r.height - 8) + "px";
+}
+function hitOf(t) { return t && t.closest ? t.closest(".hit") : null; }
+document.addEventListener("pointermove", e => { const h = hitOf(e.target); if (h && TIPS.has(h.dataset.id)) showTip(e.clientX, e.clientY, TIPS.get(h.dataset.id)); else tip.style.display = "none"; });
+document.addEventListener("focusin", e => { const h = hitOf(e.target); if (h && TIPS.has(h.dataset.id)) { const b = h.getBoundingClientRect(); showTip(b.right, b.bottom, TIPS.get(h.dataset.id)); } });
+document.addEventListener("focusout", () => { tip.style.display = "none"; });
+let tipN = 0;
+function hit(shape, html, focus = true) { const id = "h" + (tipN++); TIPS.set(id, html); return shape.replace(/^<(\w+)/, `<$1 class="hit" data-id="${id}"${focus ? ' tabindex="0"' : ""}`); }
+
+/* ---------- small chart kit ---------- */
+const sym = (v, c) => Math.sign(v) * Math.log10(1 + Math.abs(v) / c);
+function scale(d0, d1, r0, r1, kind = "lin", c = 0.001) {
+  const f = kind === "sym" ? v => sym(v, c) : v => v;
+  const a = f(d0), b = f(d1);
+  return v => r0 + (f(v) - a) / (b - a) * (r1 - r0);
+}
+function T(x, y, t, o = "", size = 14) { return `<text x="${x}" y="${y}" fill="${INK}" font-family="${MONO}" font-size="${size}" ${o}>${esc(t)}</text>`; }
+const GLOW = `<defs><filter id="glow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+function size(svg, hMin, ratio, hMax) {
+  const W = svg.clientWidth || svg.parentNode.clientWidth || 800;
+  const small = W < 560;
+  const H = Math.round(Math.max(hMin, Math.min(hMax, W * ratio)));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  return {W, H, small};
+}
+function band(x, y, col, hollow = false, w = 18, h = 7) {
+  return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${hollow ? "none" : col}" stroke="${col}" stroke-width="${hollow ? 2 : 0}" filter="url(#glow)"/>`;
+}
+function legend(id, items) {
+  document.getElementById(id).innerHTML = items.map(([col, label, hollow, kind]) => {
+    const m = kind === "dot" ? `<svg width="20" height="16" aria-hidden="true"><circle cx="10" cy="8" r="6" fill="${col}"/></svg>` : kind === "line" ? `<svg width="28" height="14" aria-hidden="true"><line x1="2" x2="26" y1="7" y2="7" stroke="${col}" stroke-width="2.5"/></svg>`
+      : `<svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true">${GLOW.replace('id="glow"', 'id="glowL"')}${band(14, 8, col, hollow).replace("url(#glow)", "url(#glowL)")}</svg>`;
+    return `<li>${m}${esc(label)}</li>`;
+  }).join("");
+}
+
+/* ---------- seed pickers ---------- */
+const redraws = [];
+document.querySelectorAll(".seedpick").forEach(div => {
+  div.innerHTML = SEEDS.map(s => `<button type="button" data-seed="${s}" aria-pressed="${s === seed}">${s}</button>`).join("");
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".seedpick button");
+  if (!b) return;
+  seed = +b.dataset.seed;
+  document.querySelectorAll(".seedpick button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.seed === seed)));
+  redraws.forEach(f => f());
+});
+
+/* ---------- header: the circuit on the lightbox ---------- */
+const H = D.header;
+function nodeXY(kind, idx, W, Hh, m) {
+  const colW = (W - m.l - m.r) / 13.2, rowH = (Hh - m.t - m.b) / 12.6;
+  if (kind === "in") return [m.l, m.t + 6.3 * rowH];
+  if (kind === "out") return [W - m.r, m.t + 6.3 * rowH];
+  const [l, r] = idx;
+  return [m.l + (l + 1) * colW, m.t + (r + 0.3) * rowH];
+}
+function fwdPos(f) { if (f === 0) return ["in"]; const l = Math.floor((f - 1) / 13), r = (f - 1) % 13; return ["n", [l, r]]; }
+function bwdPos(c) { if (c === 444) return ["out"]; const l = Math.floor(c / 37), r = c % 37; return r === 36 ? ["n", [l, 12]] : ["n", [l, r % 12], ["q", "k", "v"][Math.floor(r / 12)]]; }
+function fname(f) { if (f === 0) return "input"; const l = Math.floor((f - 1) / 13), r = (f - 1) % 13; return r < 12 ? `${l}.${r}` : `MLP ${l}`; }
+function bname(c) { if (c === 444) return "output"; const l = Math.floor(c / 37), r = c % 37; return r === 36 ? `MLP ${l}` : `${l}.${r % 12} (${["query", "key", "value"][Math.floor(r / 12)]})`; }
+const ename = e => `${fname(e[0])} → ${bname(e[1])}`;
+const P100 = v => Math.round(100 * v);
+const STATES = [
+  {i: 0, loss: H.loss[0], above: H.above[0], text: `The search starts from EAP-IG's top 162 edges. Its logit difference is below the full model's on ${100 - P100(H.above[0])}% of prompts. Two lines into the output are marked: head 10.7's (orange) and head 10.1's (green). Swap 19 will take 10.1's line out. On this circuit that lowers the logit difference by ${(-H.s19_d0).toFixed(2)} and raises the loss by ${H.s19_cost.toFixed(3)} ± ${H.s19_se.toFixed(3)}, because the circuit already gives too little.`},
+  {i: 2, loss: H.loss[2], above: H.above[2], text: `Swap 7 cuts head 10.7's line to the output, along with one other edge, and the loss falls by ${H.s7_gain.toFixed(3)}, a third of everything the search gains in this run. Head 10.7 writes against the right answer. Without its line, the circuit's logit difference is above the full model's on ${P100(H.above[2])}% of prompts, up from ${P100(H.above[1])}% one swap earlier.`},
+  {i: 3, loss: H.loss[3], above: H.above[3], text: `Twelve swaps later, taking 10.1's line out still lowers the logit difference, by ${(-H.s19_dk).toFixed(2)} (${(-H.s19_d0).toFixed(2)} at the start). But the circuit now sits level with the full model, above it on ${P100(H.above[3])}% of prompts, so lowering it helps on about as many prompts as it hurts. The loss changes by ${H.s19_kept >= 0 ? "−" : "+"}${Math.abs(H.s19_kept).toFixed(4)} ± ${H.s19_kept_se.toFixed(4)}, nothing measurable, and swap 19 removes the line. Standard errors are paired over 1,000 prompts.`},
+];
+let st = 0;
+function drawCirc() {
+  const svg = document.getElementById("circ");
+  const {W, H: Hh, small} = size(svg, 360, 0.42, 520);
+  const m = {l: small ? 26 : 60, r: small ? 30 : 74, t: 30, b: 30};
+  const edges = H.states[STATES[st].i];
+  const has = e => edges.some(x => x[0] === e[0] && x[1] === e[1]);
+  let s = GLOW;
+  for (let l = 0; l < 12; l++) {
+    const [x] = nodeXY("n", [l, 0], W, Hh, m);
+    s += T(x, Hh - 8, String(l), `text-anchor="middle" fill="#6b7489"`, small ? 11 : 13);
+    for (let r = 0; r < 13; r++) { const [cx, cy] = nodeXY("n", [l, r], W, Hh, m); s += `<circle cx="${cx}" cy="${cy}" r="${r === 12 ? 2.6 : 2}" fill="${r === 12 ? "#4a5367" : "#2e3546"}"/>`; }
+  }
+  if (!small) s += T(m.l + (W - m.l - m.r) / 2, 18, "layer 0 → 11 · each column is a layer, each dot a head (the lowest dot in a column is the MLP)", `text-anchor="middle" fill="#8f97aa"`, 13);
+  const [ix, iy] = nodeXY("in", 0, W, Hh, m), [ox, oy] = nodeXY("out", 0, W, Hh, m);
+  s += T(ix - 6, iy - 10, "input", `text-anchor="start" fill="#8f97aa"`, 12) + T(ox + 8, small ? oy - 14 : oy + 24, "output", `text-anchor="end" fill="#e3e6ee"`, 13);
+  const marks = {"138,444": C3, "132,444": C1};
+  const draw = (e, col, wdt, op) => {
+    const [fk, fi] = fwdPos(e[0]), [bk, bi] = bwdPos(e[1]);
+    const [x1, y1] = nodeXY(fk === "in" ? "in" : "n", fi, W, Hh, m), [x2, y2] = nodeXY(bk === "out" ? "out" : "n", bi, W, Hh, m);
+    const mx = (x1 + x2) / 2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="${wdt}" opacity="${op}"/>`;
+  };
+  edges.forEach(e => { if (!marks[e.join(",")]) s += draw(e, "#8fa3c8", 1, 0.28); });
+  Object.entries(marks).forEach(([k, col]) => {
+    const e = k.split(",").map(Number);
+    if (has(e)) s += `<g filter="url(#glow)">${draw(e, col, 3.2, 1)}</g>`;
+    else s += draw(e, col, 1.6, 0.45).replace('opacity', 'stroke-dasharray="4 6" opacity');
+  });
+  s += `<circle cx="${ox}" cy="${oy}" r="6" fill="#f2f4f8" filter="url(#glow)"/><circle cx="${ix}" cy="${iy}" r="4" fill="#8f97aa"/>`;
+  const p107 = nodeXY("n", [10, 7], W, Hh, m), p101 = nodeXY("n", [10, 1], W, Hh, m);
+  s += `<circle cx="${p107[0]}" cy="${p107[1]}" r="5" fill="${C3}" filter="url(#glow)"/><circle cx="${p101[0]}" cy="${p101[1]}" r="5" fill="${C1}" filter="url(#glow)"/>`;
+  s += T(p107[0] - 9, p107[1] + 5, "10.7", `text-anchor="end" fill="${C3}"`, 13) + T(p101[0] - 9, p101[1] + 5, "10.1", `text-anchor="end" fill="${C1}"`, 13);
+  if (st > 0) s += T(W - m.r - 4, Hh - 34, st === 1 ? "10.7's line: cut at swap 7 (dashed)" : "swap 19 cuts 10.1's line next", `text-anchor="end" fill="#e3e6ee"`, 13);
+  svg.innerHTML = s;
+  document.getElementById("lossnum").textContent = STATES[st].loss.toFixed(3);
+  document.getElementById("abovenum").textContent = P100(STATES[st].above) + "%";
+  document.getElementById("statetext").textContent = STATES[st].text;
+}
+document.querySelectorAll("#lightbox .steps button").forEach(b => b.addEventListener("click", () => {
+  st = +b.dataset.st;
+  document.querySelectorAll("#lightbox .steps button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  drawCirc();
+}));
+
+/* ---------- claim 4: consecutive pairs per seed ---------- */
+document.getElementById("claim4").textContent =
+  SEEDS.map(s => `seed ${s}: ${S(s).pairs_rho.rho.toFixed(2)} (95% CI ${S(s).pairs_rho.ci_low.toFixed(2)}–${S(s).pairs_rho.ci_high.toFixed(2)}), ${S(s).pairs_flip} of ${S(s).pairs} pairs (${(100 * S(s).pairs_flip / S(s).pairs).toFixed(1)}%)`).join("; ") + ".";
+
+/* ---------- finding 1 ---------- */
+function draw1() {
+  const a = document.getElementById("c1a"), {W, H: Hh, small} = size(a, 300, 0.55, 420);
+  const m = {l: 58, r: 16, t: 20, b: 46};
+  const X = scale(0, 800, m.l, W - m.r), Y = scale(1.0, 2.8, Hh - m.b, m.t);
+  let s = GLOW;
+  [1.0, 1.4, 1.8, 2.2, 2.6].forEach(t => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${GRID}"/>` + T(m.l - 8, Y(t) + 5, t.toFixed(1), `text-anchor="end"`); });
+  [0, 200, 400, 600, 800].forEach(t => { s += T(X(t), Hh - m.b + 22, String(t), `text-anchor="middle"`); });
+  s += T((m.l + W - m.r) / 2, Hh - 6, "generation", `text-anchor="middle"`);
+  s += `<text transform="translate(14,${(m.t + Hh - m.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="14" text-anchor="middle">training loss</text>`;
+  const line = (sd, col, w, op) => { const L = [S(sd).start_loss].concat(S(sd).losses); return `<polyline points="${L.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`; };
+  SEEDS.filter(x => x !== seed).forEach(x => { s += line(x, "#5b6478", 1.5, 0.8); });
+  s += `<g filter="url(#glow)">${line(seed, C1, 2.5, 1)}</g>`;
+  S(seed).kept_gens.forEach(g => { s += `<line x1="${X(g)}" x2="${X(g)}" y1="${Hh - m.b - 6}" y2="${Hh - m.b}" stroke="${C1}" opacity="0.6"/>`; });
+  const last = S(seed).losses[799];
+  s += T(W - m.r - 4, Y(last) - 12, `seed ${seed}: ${last.toFixed(3)}`, `text-anchor="end" fill="#e3e6ee"`, 13);
+  const step = small ? 16 : 8;
+  for (let g = 0; g <= 800; g += step) {
+    const vals = SEEDS.map(x => `seed ${x}: ${(g === 0 ? S(x).start_loss : S(x).losses[g - 1]).toFixed(3)}`).join("<br>");
+    s += hit(`<rect x="${X(g) - (X(step) - X(0)) / 2}" y="${m.t}" width="${X(step) - X(0)}" height="${Hh - m.t - m.b}" fill="transparent"/>`, `<b>Generation ${g}</b><br>${vals}`, false);
+  }
+  a.innerHTML = s;
+
+  const b = document.getElementById("c1b"), o = size(b, 300, 0.55, 420);
+  const mb = {l: 92, r: 20, t: 26, b: 46};
+  const FX = scale(0.4, 1.0, mb.l, o.W - mb.r);
+  const rows = SEEDS.map(x => ({label: `seed ${x}`, f0: S(x).f0, f1: S(x).f1, sel: x === seed})).concat([{label: "paper", f0: D.paper.faith_ws, f1: D.paper.faith, paper: true}]);
+  const RY = i => mb.t + 20 + i * ((o.H - mb.t - mb.b - 20) / rows.length);
+  let t = GLOW;
+  t += `<rect x="${FX(D.paper.faith_lo)}" y="${mb.t}" width="${FX(D.paper.faith_hi) - FX(D.paper.faith_lo)}" height="${o.H - mb.t - mb.b}" fill="#1b2a3a"/>`;
+  t += T(FX(D.paper.faith_lo) - 6, mb.t + 12, "paper's range, 3 runs →", `text-anchor="end" fill="#8f97aa"`, 12);
+  [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => { t += `<line x1="${FX(v)}" x2="${FX(v)}" y1="${mb.t}" y2="${o.H - mb.b}" stroke="${GRID}"/>` + T(FX(v), o.H - mb.b + 22, v.toFixed(1), `text-anchor="middle"`); });
+  t += T((mb.l + o.W - mb.r) / 2, o.H - 6, "held-out faithfulness (1 is the full model)", `text-anchor="middle"`);
+  rows.forEach((r, i) => {
+    const y = RY(i), col = r.paper ? "#8f97aa" : (r.sel ? C1 : "#5b6478");
+    t += T(mb.l - 10, y + 5, r.label, `text-anchor="end"`);
+    t += `<line x1="${FX(r.f0)}" x2="${FX(r.f1)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity=".8"/>`;
+    t += band(FX(r.f0), y, col, true, 12, 7) + band(FX(r.f1), y, col, false, 12, 7);
+    t += hit(`<rect x="${mb.l}" y="${y - 12}" width="${o.W - mb.l - mb.r}" height="24" fill="transparent"/>`, `<b>${esc(r.label)}</b><br>start ${r.f0.toFixed(3)} → end ${r.f1.toFixed(3)}`);
+  });
+  b.innerHTML = t;
+  legend("leg1", [[C1, `seed ${seed}`, false, "line"], ["#5b6478", "other seeds", false, "line"]]);
+  const x = S(seed);
+  document.getElementById("cap1").innerHTML = `<b>The search reproduces in every seed:</b> held-out faithfulness rises from ${x.f0.toFixed(3)} to ${SEEDS.map(s => S(s).f1.toFixed(3)).join(", ")} (seeds ${SEEDS.join(", ")}), inside or next to the paper's 0.90–0.94 for GPT-2 IOI at 0.5%. In seed ${seed} the training loss falls from ${x.start_loss.toFixed(3)} to ${x.final_loss.toFixed(3)} with ${x.accepted} kept swaps (ticks at the bottom) out of ${x.evaluations.toLocaleString("en")} circuits scored, in ${(x.seconds / 3600).toFixed(1)} hours on a laptop CPU. Faithfulness is on 1,000 held-out prompts; no interval, one value per seed. <span class="kind">measured</span>`;
+}
+redraws.push(draw1);
+
+/* ---------- replay scatter (findings 2 and 3) ---------- */
+const KIND = {close: "within a factor of two", magnitude: "changed more than two times", sign: "reversed"};
+const KCOL = {close: C1, magnitude: C2, sign: C3};
+function scatter(svg, pts, opt = {}) {
+  const {W, H: Hh, small} = size(svg, opt.hMin || 380, opt.ratio || 0.5, opt.hMax || 600);
+  const m = {l: small || opt.compact ? 82 : 104, r: 12, t: 34, b: 60};
+  const X = scale(0, 1.3, m.l, W - m.r, "sym"), Y = scale(-1.3, 1.7, Hh - m.b, m.t, "sym");
+  const xt = small || opt.compact ? [0, 0.01, 0.1, 1] : [0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
+  const yt = small || opt.compact ? [-1, -0.1, -0.01, 0, 0.01, 0.1, 1] : [-1, -0.3, -0.1, -0.03, -0.01, 0, 0.01, 0.03, 0.1, 0.3, 1];
+  let s = GLOW;
+  yt.forEach(t => {
+    const y = Y(t);
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${t === 0 ? ZERO : GRID}" stroke-width="${t === 0 ? 1.5 : 1}"/>`;
+    s += `<rect x="${m.l - 26}" y="${y - 2.5}" width="16" height="5" rx="2.5" fill="#d8dcea" filter="url(#glow)" opacity="${t === 0 ? 1 : 0.7}"/>`;
+    s += T(m.l - 32, y + 5, num(t), `text-anchor="end"`, 13);
+  });
+  if (!(small || opt.compact)) s += T(m.l - 18, m.t - 12, "ladder", `text-anchor="middle" fill="#8f97aa"`, 12);
+  xt.forEach(t => { const x = X(t); s += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${Hh - m.b}" stroke="${GRID}"/>` + T(x, Hh - m.b + 22, num(t), `text-anchor="middle"`, 13); });
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1.3)}" y2="${Y(1.3)}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="6 6" opacity=".55"/>`;
+  if (!small && !opt.compact) {
+    s += T(W - m.r - 6, Y(0.6) + 24, "same effect in both (dashed)", `text-anchor="end" fill="#8f97aa"`, 13);
+    s += T(m.l + 12, m.t + 4, "↑ helps the starting circuit", `fill="#8f97aa"`, 13);
+    s += T(W - m.r - 6, Hh - m.b - 12, "↓ hurts the starting circuit", `text-anchor="end" fill="#8f97aa"`, 13);
+  }
+  s += T((m.l + W - m.r) / 2, Hh - 12, small ? "effect where made" : "effect where the search made the swap (drop in loss)", `text-anchor="middle"`, 13);
+  if (small || opt.compact) s += T(8, m.t - 12, "↑ effect at the start", `fill="#8f97aa"`, 12);
+  else s += `<text transform="translate(18,${(m.t + Hh - m.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="13" text-anchor="middle">effect on the starting circuit</text>`;
+  pts.forEach(p => {
+    const sh = band(X(p.kept), Y(p.start), KCOL[p.kind], p.kind === "sign" && !p.strict);
+    s += hit(sh, `<b>Swap ${p.k}</b>, generation ${p.gen}<br>where made: ${sg(p.kept, 4)}<br>at the start: ${sg(p.start, 4)} ± ${p.se.toFixed(4)}<br>${KIND[p.kind]}${p.kind === "sign" ? (p.strict ? ", beyond 2 SE" : ", within 2 SE") : ""}<br>removed: ${p.removed.map(esc).join("; ")}<br>added: ${p.added.map(esc).join("; ")}`);
+  });
+  (opt.label || []).forEach(k => { const p = pts.find(q => q.k === k); if (p && !small) s += T(X(p.kept) + 14, Y(p.start) + 5, `swap ${k}`, `fill="#e3e6ee"`, 13); });
+  svg.innerHTML = s;
+}
+function kindLegend(id, pts) {
+  const c = k => pts.filter(p => p.kind === k).length;
+  legend(id, [[C1, `${KIND.close} (${c("close")})`], [C2, `${KIND.magnitude} (${c("magnitude")})`], [C3, `${KIND.sign}, beyond 2 standard errors (${pts.filter(p => p.strict).length})`], [C3, `reversed, within 2 standard errors (${pts.filter(p => p.kind === "sign" && !p.strict).length})`, true]]);
+}
+function draw2() {
+  const a = document.getElementById("c2a"), {W, H: Hh, small} = size(a, 210, 0.2, 250);
+  const rows = SEEDS.map(x => ({label: `seed ${x}`, a: S(x).strict, n: S(x).n, sel: x === seed}));
+  const pa = rows.reduce((t, r) => t + r.a, 0), pn = rows.reduce((t, r) => t + r.n, 0);
+  rows.push({label: "pooled", a: pa, n: pn, pooled: true});
+  rows.push({label: "paper, Qwen", a: D.paper.strict, n: D.paper.n, paper: true});
+  const m = {l: small ? 104 : 130, r: small ? 104 : 120, t: 12, b: 34};
+  const X = scale(0, 0.6, m.l, W - m.r), rh = (Hh - m.t - m.b) / rows.length;
+  let s = GLOW;
+  (small ? [0, 0.2, 0.4, 0.6] : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]).forEach(v => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${Hh - m.b}" stroke="${GRID}"/>` + T(X(v), Hh - m.b + 20, Math.round(v * 100) + "%", `text-anchor="middle"`, 13); });
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + rh / 2, col = r.paper ? "#8f97aa" : r.pooled ? "#e3e6ee" : r.sel ? C3 : "#5b6478";
+    s += T(m.l - 10, y + 5, r.label, `text-anchor="end"`, small ? 12 : 13);
+    s += `<rect x="${X(0)}" y="${y - 6}" width="${Math.max(2, X(r.a / r.n) - X(0))}" height="12" rx="4" fill="${col}" ${r.sel || r.pooled ? 'filter="url(#glow)"' : ""}/>`;
+    s += T(X(r.a / r.n) + 8, y + 5, `${pc(r.a, r.n)}% (${r.a}/${r.n})`, "", small ? 12 : 13);
+    s += hit(`<rect x="${m.l}" y="${y - rh / 2}" width="${W - m.l - m.r}" height="${rh}" fill="transparent"/>`, `<b>${esc(r.label)}</b><br>${r.a} of ${r.n} replayable swaps reverse beyond two standard errors`);
+  });
+  a.innerHTML = s;
+  const pts = S(seed).points;
+  kindLegend("leg2", pts);
+  scatter(document.getElementById("c2b"), pts, {label: seed === 0 ? [7, 9, 19] : []});
+  const x = S(seed);
+  document.getElementById("cap2").innerHTML = `<b>Bands below the zero line helped where the search made them and hurt the starting circuit.</b> In seed ${seed}, ${x.sign} of ${x.n} replayable swaps reverse and ${x.strict} (${pc(x.strict, x.n)}%) by more than two standard errors; pooled over ${SEEDS.length} seed${SEEDS.length > 1 ? "s" : ""}, ${pa} of ${pn} (${pc(pa, pn)}%), against 24 of 167 (14%) in the paper's Qwen-2.5 at 0.1%. A swap is replayable when its removed edges are in the starting circuit and its added ones are not: ${x.n} of seed ${seed}'s ${x.accepted} kept swaps, which carry ${Math.round(100 * x.replay_share_of_gain)}% of its loss reduction. Standard errors are paired over the 1,000 training prompts. Both axes are symmetric-log. <span class="kind">causal: each point is an intervention</span>`;
+  document.getElementById("t2").innerHTML = `<thead><tr><th>Swap</th><th>Gen.</th><th>Where made</th><th>At the start</th><th>± SE</th><th>Kind</th><th>Same wiring</th><th>Removed</th><th>Added</th></tr></thead><tbody>` +
+    pts.map(p => `<tr><td class="n">${p.k}</td><td class="n">${p.gen}</td><td class="n">${sg(p.kept, 4)}</td><td class="n">${sg(p.start, 4)}</td><td class="n">${p.se.toFixed(4)}</td><td>${KIND[p.kind]}${p.strict ? " (strict)" : ""}</td><td>${p.same ? "yes" : "no"}</td><td>${p.removed.map(esc).join("; ")}</td><td>${p.added.map(esc).join("; ")}</td></tr>`).join("") + `</tbody>`;
+}
+redraws.push(draw2);
+
+function draw3() {
+  const pts = S(seed).points, same = pts.filter(p => p.same), diff = pts.filter(p => !p.same);
+  document.getElementById("h3a").textContent = `Same edges change in both circuits: ${same.filter(p => p.strict).length} of ${same.length} reverse`;
+  document.getElementById("h3b").textContent = `Wiring differs between the circuits: ${diff.filter(p => p.strict).length} of ${diff.length} reverse`;
+  scatter(document.getElementById("c3a"), same, {compact: true, ratio: 0.8, hMin: 340, hMax: 460});
+  scatter(document.getElementById("c3b"), diff, {compact: true, ratio: 0.8, hMin: 340, hMax: 460});
+  const ps = SEEDS.reduce((t, s) => t + S(s).same_strict, 0), pn = SEEDS.reduce((t, s) => t + S(s).n, 0);
+  document.getElementById("cap3").innerHTML = `<b>Reversals remain when wiring cannot explain them.</b> In seed ${seed}, ${S(seed).same_strict} of ${S(seed).n} replayable swaps (${pc(S(seed).same_strict, S(seed).n)}%) reverse beyond two standard errors with exactly the same edges changed in both circuits; pooled, ${ps} of ${pn} (${pc(ps, pn)}%). Before the run I set 10% of replayable swaps as the line for "not only wiring". Same colours as finding 2. <span class="kind">causal</span>`;
+}
+redraws.push(draw3);
+
+/* ---------- finding 4 ---------- */
+function draw4() {
+  const svg = document.getElementById("c4"), R = S(seed).revs.slice().sort((a, b) => (b.rd - a.rd) || (a.s_rem - b.s_rem));
+  const n = R.length;
+  const {W, small} = size(svg, 300, 0.3, 300);
+  const rh = small ? 16 : 18, m = {l: small ? 44 : 80, r: 14, t: 34, b: 52};
+  const Hh = m.t + m.b + n * rh;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`); svg.setAttribute("height", Hh);
+  const X = scale(-1.3, 0.15, m.l, W - m.r, "sym");
+  let s = GLOW;
+  const xt = small ? [-1, -0.1, -0.01, 0, 0.1] : [-1, -0.3, -0.1, -0.03, -0.01, 0, 0.01, 0.1];
+  xt.forEach(t => { const x = X(t); s += `<line x1="${x}" x2="${x}" y1="${m.t - 6}" y2="${Hh - m.b}" stroke="${t === 0 ? ZERO : GRID}" stroke-width="${t === 0 ? 1.5 : 1}"/>` + T(x, Hh - m.b + 20, num(t), `text-anchor="middle"`, 13); });
+  s += T((m.l + W - m.r) / 2, Hh - 10, "effect of the removal alone (drop in loss; negative hurts)", `text-anchor="middle"`, 13);
+  s += T(m.l, m.t - 14, "← costs the circuit", `fill="#8f97aa"`, 13);
+  if (small) s += T(m.l - 10, m.t - 14, "swap", `text-anchor="end" fill="#8f97aa"`, 12);
+  let firstAdd = R.findIndex(r => !r.rd);
+  R.forEach((r, i) => {
+    const y = m.t + i * rh + rh / 2;
+    if (i === firstAdd) s += `<line x1="0" x2="${W}" y1="${y - rh / 2}" y2="${y - rh / 2}" stroke="#2b3244" stroke-dasharray="3 5"/>` + T(X(-1.25), y + 4, "below the line: the addition does the damage", `fill="#8f97aa"`, 12);
+    s += T(m.l - 10, y + 4, small ? String(r.k) : `swap ${r.k}`, `text-anchor="end" fill="${r.rd ? INK : "#6b7489"}"`, 12);
+    s += `<line x1="${X(r.s_rem)}" x2="${X(r.k_rem)}" y1="${y}" y2="${y}" stroke="#4a5367" stroke-width="1.5"/>`;
+    s += hit(band(X(r.s_rem), y, C1, !r.rd, 14, 7), `<b>Swap ${r.k}</b>: removed ${r.removed.map(esc).join("; ")}<br>removal alone at the start: ${sg(r.s_rem, 4)} ± ${r.s_rem_se.toFixed(4)}<br>addition alone at the start: ${sg(r.s_add, 4)}<br>whole swap at the start: ${sg(r.s_whole, 4)}`);
+    s += hit(band(X(r.k_rem), y, C2, !r.rd, 14, 7), `<b>Swap ${r.k}</b>, where the search made it<br>removal alone: ${sg(r.k_rem, 4)} ± ${r.k_rem_se.toFixed(4)}<br>addition alone: ${sg(r.k_add, 4)}<br>whole swap: ${sg(r.k_whole, 4)}`);
+  });
+  svg.innerHTML = s;
+  legend("leg4", [[C1, "removal alone, on the starting circuit"], [C2, "removal alone, where the search made the swap"], ["#8f97aa", "hollow: a reversal driven by the addition", true]]);
+  const x = S(seed), rd = x.revs.filter(r => r.rd), free = rd.filter(r => r.free);
+  const pr = SEEDS.reduce((t, s) => t + S(s).revs.length, 0), prd = SEEDS.reduce((t, s) => t + S(s).revs.filter(r => r.rd).length, 0);
+  document.getElementById("cap4").innerHTML = `<b>The removal costs the starting circuit, and costs almost nothing where it was made.</b> In seed ${seed}, ${rd.length} of ${x.revs.length} reversals are driven by the removal; ${free.length} of those ${rd.length} removals were nearly free where the search made them, costing less than a tenth of what they cost at the start. Pooled: ${prd} of ${pr}. Each swap's removal and addition are scored on their own; a swap's whole effect is the two plus a small interaction. The circuits are rebuilt from the run's record and reproduce its logged losses exactly. Standard errors are paired over 1,000 prompts. ${seed === 0 && D.e007 ? `Measured at every circuit along seed 0's path, ${D.e007.summary.sharp} of these ${D.e007.summary.reversals} removals stopped costing at one step, and for all ${D.e007.summary.sharp_steps["6->7"] || 0} it is the same step: swap 7, the cut of head 10.7's line to the output. Finding 5 says why one swap can do that. ` : ""}<span class="kind">causal</span>`;
+  document.getElementById("t4").innerHTML = `<thead><tr><th>Swap</th><th>Driven by</th><th>Removal at start</th><th>Addition at start</th><th>Removal where made</th><th>Addition where made</th><th>Removed</th></tr></thead><tbody>` +
+    x.revs.map(r => `<tr><td class="n">${r.k}</td><td>${r.rd ? "removal" : r.ad ? "addition" : "both"}</td><td class="n">${sg(r.s_rem, 4)}</td><td class="n">${sg(r.s_add, 4)}</td><td class="n">${sg(r.k_rem, 4)}</td><td class="n">${sg(r.k_add, 4)}</td><td>${r.removed.map(esc).join("; ")}</td></tr>`).join("") + `</tbody>`;
+}
+redraws.push(draw4);
+
+/* ---------- new finding 5: the loss ---------- */
+function draw9() {
+  const E9 = D.e009;
+  const a = document.getElementById("c9a"), {W, H: Hh, small} = size(a, 300, 0.4, 420);
+  const m = {l: 62, r: 18, t: 22, b: 50};
+  const maxJ = Math.max(...SEEDS.map(s => Math.max(...Object.keys(E9.pos[s]).map(Number))));
+  const X = v => m.l + Math.sqrt(v / maxJ) * (W - m.l - m.r), Y = scale(0, 0.7, Hh - m.b, m.t);
+  let s = GLOW;
+  [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].forEach(v => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0.5 ? ZERO : GRID}" ${v === 0.5 ? 'stroke-dasharray="6 5"' : ""}/>` + T(m.l - 8, Y(v) + 5, `${Math.round(100 * v)}%`, `text-anchor="end"`, 13); });
+  if (!small) s += T(W - m.r - 4, Y(0.5) - 8, "half the prompts", `text-anchor="end" fill="#8f97aa"`, 12);
+  (small ? [0, 5, 25, 100, 200] : [0, 3, 7, 15, 30, 60, 120, 200]).filter(v => v <= maxJ).forEach(v => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="${Hh - m.b}" y2="${Hh - m.b + 5}" stroke="${INK}"/>` + T(X(v), Hh - m.b + 22, String(v), `text-anchor="middle"`, 13); });
+  s += T((m.l + W - m.r) / 2, Hh - 8, small ? "kept swaps (stretched at the start)" : "after this many kept swaps (scale stretched at the start)", `text-anchor="middle"`, small ? 12 : 13);
+  s += `<text transform="translate(14,${(m.t + Hh - m.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="13" text-anchor="middle">prompts above the full model</text>`;
+  const pts = sd => Object.entries(E9.pos[sd]).map(([j, v]) => ({j: +j, ...v})).sort((p, q) => p.j - q.j);
+  const line = (sd, col, w, op) => `<polyline points="${pts(sd).map(p => `${X(p.j).toFixed(1)},${Y(p.share_above).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+  SEEDS.filter(x => x !== seed).forEach(x => { s += line(x, "#5b6478", 1.5, 0.8); });
+  s += `<g filter="url(#glow)">${line(seed, C1, 2.5, 1)}</g>`;
+  pts(seed).forEach(p => { s += hit(`<circle cx="${X(p.j)}" cy="${Y(p.share_above)}" r="4" fill="${C1}"/>`, `<b>Seed ${seed}, after ${p.j} kept swaps</b><br>above the full model on ${P100(p.share_above)}% of prompts<br>mean gap ${sg(p.mean_gap, 2)}`); });
+  const c = E9.cross[seed];
+  s += T(X(c.k) + 10, Y(c.after) - 12, small ? `swap ${c.k}` : `swap ${c.k}: cuts 10.7 (${c.end === "output" ? "output line" : "9.9's query line"})`, `fill="#e3e6ee"`, 13);
+  a.innerHTML = s;
+  legend("leg9a", [[C1, `seed ${seed}`, false, "line"], ["#5b6478", "the other seeds", false, "line"]]);
+
+  const R = E9.rows.filter(r => r.seed === seed).sort((p, q) => p.k - q.k), n = R.length;
+  const b = document.getElementById("c9b"), o = size(b, 300, 0.3, 300);
+  const rh = o.small ? 16 : 18, mm = {l: o.small ? 44 : 80, r: 14, t: 34, b: 52};
+  const H2 = mm.t + mm.b + n * rh;
+  b.setAttribute("viewBox", `0 0 ${o.W} ${H2}`); b.setAttribute("height", H2);
+  const XX = scale(-0.45, 0.15, mm.l, o.W - mm.r, "sym");
+  let t2 = GLOW;
+  (o.small ? [-0.3, -0.03, 0, 0.03] : [-0.3, -0.1, -0.03, -0.01, 0, 0.01, 0.03, 0.1]).forEach(v => { const x = XX(v); t2 += `<line x1="${x}" x2="${x}" y1="${mm.t - 6}" y2="${H2 - mm.b}" stroke="${v === 0 ? ZERO : GRID}" stroke-width="${v === 0 ? 1.5 : 1}"/>` + T(x, H2 - mm.b + 20, num(v), `text-anchor="middle"`, 13); });
+  t2 += T((mm.l + o.W - mm.r) / 2, H2 - 10, "effect on the loss (drop in loss; negative hurts)", `text-anchor="middle"`, 13);
+  t2 += T(mm.l, mm.t - 14, "← hurts", `fill="#8f97aa"`, 13);
+  if (o.small) t2 += T(mm.l - 10, mm.t - 14, "swap", `text-anchor="end" fill="#8f97aa"`, 12);
+  R.forEach((r, i) => {
+    const y = mm.t + i * rh + rh / 2, tipTxt = `<b>Swap ${r.k}</b> (${r.rd ? "driven by its removal" : "driven by its addition"})<br>at the start: ${sg(r.g0, 4)}; changes the logit difference by ${sg(r.d0, 3)}<br>the same change, on the circuit where it was kept: ${sg(r.gk0, 4)}<br>where kept: ${sg(r.gk, 4)}; changes the logit difference by ${sg(r.dk, 3)}<br>that circuit: above the full model on ${P100(r.above)}% of prompts`;
+    t2 += T(mm.l - 10, y + 4, o.small ? String(r.k) : `swap ${r.k}`, `text-anchor="end" fill="${r.rd ? INK : "#6b7489"}"`, 12);
+    t2 += `<line x1="${XX(r.g0)}" x2="${XX(Math.max(r.gk0, r.gk))}" y1="${y}" y2="${y}" stroke="#4a5367" stroke-width="1.5"/>`;
+    t2 += hit(band(XX(r.g0), y, C1, !r.rd, 14, 7), tipTxt);
+    t2 += hit(band(XX(r.gk0), y, C3, !r.rd, 14, 7), tipTxt);
+    t2 += hit(band(XX(r.gk), y, C2, !r.rd, 14, 7), tipTxt);
+  });
+  b.innerHTML = t2;
+  legend("leg9b", [[C1, "the swap on the starting circuit"], [C3, "its starting change in logit difference, on the circuit where it was kept"], [C2, "the swap where it was kept"], ["#8f97aa", "hollow: a reversal driven by the addition", true]]);
+  const g = E9.groups["seed" + seed], ga = E9.groups.all, still = R.filter(r => r.dk < 0).length;
+  const rest = R.filter(r => r.dk >= 0), small_ = rest.filter(r => Math.abs(r.dk) < 0.2 * Math.abs(r.d0)).length;
+  const cheap = R.filter(r => r.gk0 > 0 || r.gk0 / r.g0 < 0.1).length, cheapAll = E9.rows.filter(r => r.gk0 > 0 || r.gk0 / r.g0 < 0.1).length;
+  const pa = E9.pos[seed]["0"];
+  document.getElementById("cap9").innerHTML = `<b>Every reversal lowers the logit difference of a circuit that gives too little. By the time it was kept, the circuit sat level with the full model, and there the same change costs under a tenth as much, or helps, for most of them.</b> Upper panel: the share of the 1,000 training prompts on which the circuit's logit difference is above the full model's, after the kept swaps where it was measured. The start is above on ${P100(pa.share_above)}% (mean gap ${sg(pa.mean_gap, 2)}). In seed ${seed}, swap ${c.k} takes it from ${P100(c.before)}% to ${P100(c.after)}%, and every circuit one of its reversals was kept on is above on ${P100(Math.min(...R.map(r => r.above)))}–${P100(Math.max(...R.map(r => r.above)))}%. Lower panel: seed ${seed}'s ${n} reversals. Moved to the circuit where it was kept (orange), each swap's starting change in logit difference costs under a tenth of what it cost at the start, or helps, for ${cheap} of ${n} (pooled, ${cheapAll} of ${ga.n}). Summed, that reproduces ${P100(g.loss_share)}% of seed ${seed}'s reversal; measured the other way round, ${P100(g.loss_share_other_order)}%. Pooled: ${P100(ga.loss_share)}% and ${P100(ga.loss_share_other_order)}%. All ${ga.n} lower the starting circuit's logit difference. Where kept, ${still} of seed ${seed}'s ${n} still do; of the other ${rest.length}, ${small_} change it by less than a fifth of their starting change and ${rest.length - small_} raise it, so for those the swap itself changed too. Effects are paired over 1,000 prompts; the split has no interval. <span class="kind">causal</span>`;
+  document.getElementById("t9").innerHTML = `<thead><tr><th>Swap</th><th>Driven by</th><th>At the start</th><th>Start change, where kept</th><th>Where kept</th><th>Logit difference change, start</th><th>…where kept</th><th>Prompts above, where kept</th></tr></thead><tbody>` +
+    R.map(r => `<tr><td class="n">${r.k}</td><td>${r.rd ? "removal" : "addition"}</td><td class="n">${sg(r.g0, 4)}</td><td class="n">${sg(r.gk0, 4)}</td><td class="n">${sg(r.gk, 4)}</td><td class="n">${sg(r.d0, 3)}</td><td class="n">${sg(r.dk, 3)}</td><td class="n">${P100(r.above)}%</td></tr>`).join("") + `</tbody>`;
+}
+redraws.push(draw9);
+
+/* ---------- finding 5 ---------- */
+const ra = document.getElementById("r5a"), rb = document.getElementById("r5b");
+function readout5() {
+  const cum = S(seed).cum; let a = +ra.value, b = +rb.value; if (a > b) [a, b] = [b, a];
+  const sel = cum.filter(r => r.k >= a && r.k <= b), tot = cum.reduce((t, r) => t + r.gain, 0);
+  const g = sel.reduce((t, r) => t + r.gain, 0), rem = sel.reduce((t, r) => t + r.rem, 0);
+  document.getElementById("ro5").textContent = `swaps ${a}–${b}: ${Math.round(100 * g / tot)}% of all gain; removals carry ${g > 0 ? Math.round(100 * rem / g) : 0}% of it`;
+  return [a, b];
+}
+function draw5(keepRange) {
+  const cum = S(seed).cum, n = cum.length;
+  ra.max = rb.max = n; if (!keepRange) { ra.value = 1; rb.value = 10; }
+  const [a, b] = readout5();
+  const svg = document.getElementById("c5"), {W, H: Hh, small} = size(svg, 320, 0.42, 480);
+  const m = {l: 62, r: 18, t: 22, b: 50};
+  let cr = 0, ca = 0; const P = [{k: 0, r: 0, a: 0}].concat(cum.map(r => ({k: r.k, r: (cr += r.rem), a: (ca += r.add)})));
+  const top = Math.max(1.8, cr + 0.1);
+  const X = scale(0, n, m.l, W - m.r), Y = scale(-0.1, top, Hh - m.b, m.t);
+  let s = GLOW;
+  s += `<rect x="${X(a - 1)}" y="${m.t}" width="${X(b) - X(a - 1)}" height="${Hh - m.t - m.b}" fill="#141a26"/>`;
+  [0, 0.5, 1.0, 1.5].forEach(t => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? ZERO : GRID}"/>` + T(m.l - 8, Y(t) + 5, t.toFixed(1), `text-anchor="end"`, 13); });
+  [0, 50, 100, 150, 200].filter(t => t <= n).forEach(t => { s += T(X(t), Hh - m.b + 22, String(t), `text-anchor="middle"`, 13); });
+  s += T((m.l + W - m.r) / 2, Hh - 8, "kept swap, in order", `text-anchor="middle"`, 13);
+  s += `<text transform="translate(14,${(m.t + Hh - m.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="13" text-anchor="middle">gain so far</text>`;
+  const pl = (key, col) => `<g filter="url(#glow)"><polyline points="${P.map(p => `${X(p.k).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5"/></g>`;
+  s += pl("r", C1) + pl("a", C2);
+  s += T(W - m.r - 4, Y(cr) - 10, `removals ${cr.toFixed(2)}`, `text-anchor="end" fill="${C1}"`, 13) + T(W - m.r - 4, Y(ca) - 10, `additions ${ca.toFixed(2)}`, `text-anchor="end" fill="${C2}"`, 13);
+  const w = Math.max(3, X(1) - X(0));
+  P.slice(1).forEach((p, i) => { const r = cum[i]; s += hit(`<rect x="${X(p.k) - w / 2}" y="${m.t}" width="${w}" height="${Hh - m.t - m.b}" fill="transparent"/>`, `<b>Swap ${r.k}</b>, generation ${r.gen}<br>gain ${sg(r.gain, 4)}: removal ${sg(r.rem, 4)}, addition ${sg(r.add, 4)}<br>so far: removals ${p.r.toFixed(3)}, additions ${p.a.toFixed(3)}`, false); });
+  svg.innerHTML = s;
+  legend("leg5", [[C1, "gain from removals, summed", false, "line"], [C2, "gain from additions, summed", false, "line"]]);
+  const x = S(seed);
+  if (x.allsw) {
+    const tot = cum.reduce((t, r) => t + r.gain, 0), f10 = cum.filter(r => r.k <= 10).reduce((t, r) => t + r.gain, 0);
+    document.getElementById("cap5").innerHTML = `<b>The gain arrives early, and early gain is removal.</b> In seed ${seed}, removals carry ${Math.round(100 * x.allsw.removal_share)}% of the total gain of ${tot.toFixed(3)} over ${n} kept swaps, and the first 10 swaps carry ${Math.round(100 * f10 / tot)}% of it. In the first 50 swaps removals carry ${Math.round(100 * x.allsw.removal_share_first_50)}% of the gain; after swap 50, ${num(Math.round(100 * x.allsw.removal_share_after_50))}%, and additions carry the rest. Drag the two sliders to read any range. Each swap's removal and addition are scored separately on the circuit where it was made; the small remainder is their interaction. No interval: one value per swap. <span class="kind">causal</span>`;
+  }
+}
+ra.addEventListener("input", () => draw5(true)); rb.addEventListener("input", () => draw5(true));
+redraws.push(() => draw5(false));
+
+/* ---------- finding 6 ---------- */
+function draw6() {
+  const svg = document.getElementById("c6a"), {W, small} = size(svg, 220, 0.24, 260);
+  const m = {l: small ? 64 : 80, r: 20, t: 26, b: 46}, rh = 46, Hh = m.t + m.b + SEEDS.length * rh;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`); svg.setAttribute("height", Hh);
+  const X = scale(0, 30, m.l, W - m.r);
+  let s = GLOW;
+  [0, 5, 10, 15, 20, 25, 30].forEach(t => { s += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t - 8}" y2="${Hh - m.b}" stroke="${GRID}"/>` + T(X(t), Hh - m.b + 20, String(t), `text-anchor="middle"`, 13); });
+  s += T((m.l + W - m.r) / 2, Hh - 8, "kept swap", `text-anchor="middle"`, 13);
+  SEEDS.forEach((sd, i) => {
+    const y = m.t + i * rh + rh / 2, x = S(sd);
+    s += T(m.l - 10, y + 5, `seed ${sd}`, `text-anchor="end"`, 13);
+    s += `<line x1="${X(0)}" x2="${X(30)}" y1="${y}" y2="${y}" stroke="#262d3d"/>`;
+    [[x.cut_out, C3, "10.7 → output"], [x.cut_in, C2, "9.9 → 10.7 (query)"]].forEach(([c, col, nm]) => {
+      if (!c || c.k > 30) return;
+      const r = 5 + 9 * Math.sqrt(Math.max(c.gain, 0) / 1.1);
+      s += hit(`<circle cx="${X(c.k)}" cy="${y}" r="${r}" fill="${col}" filter="url(#glow)" opacity=".9"/>`, `<b>Seed ${sd}, swap ${c.k}</b> (generation ${c.gen})<br>cuts ${esc(nm)}<br>gain ${c.gain.toFixed(3)}<br>removed: ${c.removed.map(esc).join("; ")}`);
+      if (!small) s += T(X(c.k) + r + 6, y + 5, `${c.gain.toFixed(2)}`, `fill="${col}"`, 13);
+    });
+    const kept = [!x.cut_out ? "keeps 10.7 → output" : "", !x.cut_in ? "keeps 9.9 → 10.7 (query)" : ""].filter(Boolean).join(", ");
+    if (kept && !small) s += T(W - m.r, y + 5, kept + (x.cut_out && x.cut_out.k > 30 ? "" : " to the end"), `text-anchor="end" fill="#8f97aa"`, 12);
+  });
+  svg.innerHTML = s;
+  legend("leg6", [[C3, "swap that cuts 10.7 → output (size: its gain)", false, "dot"], [C2, "swap that cuts 9.9 → 10.7 (query)", false, "dot"]]);
+  const e8 = D.e008, p6 = document.getElementById("p6b");
+  if (e8) {
+    p6.style.display = "";
+    const sv = document.getElementById("c6b"), o = size(sv, 300, 0.36, 420);
+    const mm = {l: 62, r: 20, t: 24, b: 50};
+    const ser = e8.series.filter(z => z.series !== "C" || z.rows.length > 1);
+    const maxJ = Math.max(...e8.series.map(z => z.rows.length ? z.rows[z.rows.length - 1].j : 0));
+    const XX = v => mm.l + Math.sqrt(v / maxJ) * (o.W - mm.l - mm.r), YY = scale(-0.3, 1.35, o.H - mm.b, mm.t);
+    const nm = z => z.name.replace(" -> ", " → ").replace("logits", "output");
+    let t = GLOW;
+    [-0.2, 0, 0.5, 1.0].forEach(v => { t += `<line x1="${mm.l}" x2="${o.W - mm.r}" y1="${YY(v)}" y2="${YY(v)}" stroke="${v === 0 ? ZERO : GRID}"/>` + T(mm.l - 8, YY(v) + 5, num(v.toFixed(1)), `text-anchor="end"`, 13); });
+    (o.small ? [0, 6, 30, 100, 200] : [0, 3, 6, 15, 30, 60, 100, 150, 200]).filter(v => v <= maxJ).forEach(v => { t += `<line x1="${XX(v)}" x2="${XX(v)}" y1="${o.H - mm.b}" y2="${o.H - mm.b + 5}" stroke="${INK}"/>` + T(XX(v), o.H - mm.b + 22, String(v), `text-anchor="middle"`, 13); });
+    t += T((mm.l + o.W - mm.r) / 2, o.H - 8, o.small ? "kept swaps (stretched at the start)" : "circuit after this many kept swaps (scale stretched at the start)", `text-anchor="middle"`, o.small ? 12 : 13);
+    t += `<text transform="translate(14,${(mm.t + o.H - mm.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="13" text-anchor="middle">gain from removing the line</text>`;
+    e8.series.forEach(z => {
+      if (!z.rows.length) return;
+      const col = z.edge[0] === 138 ? C3 : C2, main = z.series !== "C";
+      t += `<polyline points="${z.rows.map(r => `${XX(r.j).toFixed(1)},${YY(r.gain).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${main ? 2.4 : 1.2}" opacity="${main ? 1 : 0.55}" ${main ? 'filter="url(#glow)"' : 'stroke-dasharray="4 4"'}/>`;
+      z.rows.forEach(r => { t += hit(`<circle cx="${XX(r.j)}" cy="${YY(r.gain)}" r="${main ? 3.5 : 2.5}" fill="${col}"/>`, `<b>Seed ${z.seed}: removing ${esc(nm(z))}</b><br>on the circuit after ${r.j} kept swaps<br>gain ${sg(r.gain, 4)} ± ${r.se.toFixed(4)}`); });
+      const last = z.rows[z.rows.length - 1];
+      if (main) t += T(XX(last.j) - 4, YY(last.gain) + (last.gain < -0.05 ? 22 : -10), `seed ${z.seed}: ${nm(z)}`, `text-anchor="end" fill="${col}"`, 13);
+    });
+    sv.innerHTML = t;
+  } else p6.style.display = "none";
+  const out = SEEDS.filter(s => S(s).cut_out && S(s).cut_out.k <= 10), inn = SEEDS.filter(s => S(s).cut_in && S(s).cut_in.k <= 10 && !(S(s).cut_out && S(s).cut_out.k < S(s).cut_in.k));
+  const early = SEEDS.filter(sd => [S(sd).cut_out, S(sd).cut_in].some(c => c && c.k <= 10));
+  const CR = D.e009.cross;
+  let cap = (D.f6_state === "crossing" ? `<b>In each seed, the first cut of head 10.7 is the swap that brings the circuit level with the full model.</b> Share of prompts on which the circuit's logit difference is above the full model's, just before and just after that swap: ${SEEDS.map(sd => `seed ${sd}, swap ${CR[sd].k}: ${P100(CR[sd].before)}% → ${P100(CR[sd].after)}%`).join("; ")}. ` : early.length === SEEDS.length ? `<b>Every seed cuts one of head 10.7's lines in its first 10 swaps.</b> ` : `<b>${early.length} of ${SEEDS.length} seeds cut one of head 10.7's lines in their first 10 swaps.</b> `) + SEEDS.map(sd => { const x = S(sd), parts = []; if (x.cut_out) parts.push(`the output line at swap ${x.cut_out.k} (gain ${x.cut_out.gain.toFixed(3)})`); if (x.cut_in) parts.push(`9.9's query line at swap ${x.cut_in.k} (gain ${x.cut_in.gain.toFixed(3)})`); return `Seed ${sd} cuts ${parts.join(" and ") || "neither line"}${!x.cut_out ? ", and keeps the output line to the end" : ""}${!x.cut_in ? ", and keeps the query line to the end" : ""}.`; }).join(" ");
+  cap += ` The edge 10.7 → output has the second-largest EAP-IG score by size in the starting circuit, and the score is negative; the starting circuit keeps the largest scores by size, whatever their sign. Gains are what the swap did where the search made it. <span class="kind">causal for the gains; the head's role is from Wang et al. (2022)</span>`;
+  if (e8) {
+    const sm = e8.summary, sA = e8.series.find(z => z.series === "A");
+    const A6 = sA.rows.filter(r => r.j <= 6).map(r => r.gain), late = -Math.max(...sA.rows.filter(r => r.j >= 145).map(r => r.gain));
+    cap += ` <b>Lower panel:</b> the gain from removing the line each seed kept, on the circuit after each kept swap, with standard errors paired over 1,000 prompts. In seed 1, removing 9.9's query line would gain ${sm.B_gain_at_start.toFixed(3)} at the start and at most ${num(sm.B_max_gain_after_cut.toFixed(3))} after the output line is cut at swap 3, one step. In seed 2, removing 10.7 → output would gain ${sm.A_gain_at_start.toFixed(3)} at the start, and the gain falls at each of its first six swaps (${A6.map(v => num(v.toFixed(2))).join(", ")}), while the circuit's share of prompts above the full model rises to ${P100(D.e009.cross["2"].before)}% and then, at swap 6, to ${P100(D.e009.cross["2"].after)}%. After swap 6 it is at most ${sm.A_max_gain_after_cut.toFixed(3)} until about swap 140; from about swap 145 removing it would cost ${num(late.toFixed(2))} or more, so late in seed 2 the edge does work. Seed 2 left no gain untaken. Dashed: the same lines before their own cut in the other seeds. <span class="kind">causal</span>`;
+  } else cap += ` Whether the line each seed kept had become worthless is card E-008, which had not finished when this page was built.`;
+  document.getElementById("cap6").innerHTML = cap;
+}
+redraws.push(draw6);
+
+/* ---------- finding 7 ---------- */
+function draw7() {
+  const N = D.near, svg = document.getElementById("c7"), {W, H: Hh, small} = size(svg, 340, 0.45, 520);
+  const m = {l: small ? 74 : 104, r: 14, t: 26, b: 58};
+  const X = scale(0, 1.3, m.l, W - m.r, "sym"), Y = scale(-0.2, 1.5, Hh - m.b, m.t, "sym");
+  let s = GLOW;
+  [-0.1, -0.01, 0, 0.01, 0.1, 1].forEach(t => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? ZERO : GRID}"/>` + `<rect x="${m.l - 26}" y="${Y(t) - 2.5}" width="16" height="5" rx="2.5" fill="#d8dcea" filter="url(#glow)" opacity=".7"/>` + T(m.l - 32, Y(t) + 5, num(t), `text-anchor="end"`, 13); });
+  [0, 0.01, 0.1, 1].forEach(t => { s += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Hh - m.b}" stroke="${GRID}"/>` + T(X(t), Hh - m.b + 22, num(t), `text-anchor="middle"`, 13); });
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1.3)}" y2="${Y(1.3)}" stroke="${INK}" stroke-dasharray="6 6" opacity=".55"/>`;
+  s += T((m.l + W - m.r) / 2, Hh - 12, "effect where the search made the swap", `text-anchor="middle"`, 13);
+  s += `<text transform="translate(18,${(m.t + Hh - m.b) / 2}) rotate(-90)" fill="${INK}" font-family="${MONO}" font-size="13" text-anchor="middle">effect at the start</text>`;
+  [[N.before.rows, C1, false], [N.after.rows, C2, true]].forEach(([rows, col, hol]) => rows.forEach(r => {
+    s += hit(band(X(r.where_kept), Y(r.at_start), col, hol), `<b>Swap ${r.k}</b><br>where made: ${sg(r.where_kept, 4)}<br>at the start: ${sg(r.at_start, 4)}`);
+    if ((r.k === 7 || r.k === 9) && !small) s += T(X(r.where_kept) + 14, Y(r.at_start) + 5, `swap ${r.k}`, `fill="#e3e6ee"`, 13);
+  }));
+  svg.innerHTML = s;
+  legend("leg7", [[C1, `swaps 1–7 (rank correlation ${num(N.before.rho.toFixed(2))}, n = ${N.before.n})`], [C2, `swaps 8–15 (${num(N.after.rho.toFixed(2))}, n = ${N.after.n})`, true]]);
+  const r7 = N.before.rows.find(r => r.k === 7), r9 = N.after.rows.find(r => r.k === 9);
+  document.getElementById("cap7").innerHTML = `<b>Before swap 7, a swap's effect at the start predicts its effect where made; after it, it does not.</b> Seed 0, the first 15 kept swaps that can be replayed (n = ${N.before.n} and ${N.after.n}). The paper's ${D.paper.gamma_near} for its first 15 swaps matches swaps 1–7 here. Swaps 7 and 9 each cut head 10.7 off, at its output and at its query: swap 7 gains ${r7.where_kept.toFixed(3)} where made (${r7.at_start.toFixed(3)} at the start), and swap 9, made after it, gains ${r9.where_kept.toFixed(3)} against ${r9.at_start.toFixed(3)} at the start. With 7 swaps a side the two correlations are on few points; no interval. Shown for seed 0 only. Before swap 7 the circuit is below the full model on most prompts, where the loss moves in step with the logit difference; from swap 7 on it sits level with the full model (finding 5). That fits the break, but I did not test it as the cause. <span class="kind">causal; the link to finding 5 is speculation</span>`;
+}
+
+/* ---------- example, board, method ---------- */
+const E = D.ex7;
+document.getElementById("ex7").innerHTML = [
+  ["Generation", `${E.gen} of 800`],
+  ["Removed", E.removed.join("; ")],
+  ["Added", E.added.join("; ")],
+  ["Loss", `${E.before.toFixed(4)} → ${E.after.toFixed(4)} on 1,000 training prompts`],
+  ["The removal alone", `gains ${E.rem.toFixed(3)}`],
+  ["Where the circuit sits", `above the full model's logit difference on ${P100(D.e009.pos["0"]["6"].share_above)}% of prompts before, ${P100(D.e009.pos["0"]["7"].share_above)}% after`],
+  ["The addition alone", Math.abs(E.add) < 5e-5 ? `changes the loss by less than 0.0001 (${sg(E.add, 6)})` : `${sg(E.add, 4)}`],
+].map(([k, v]) => `<div><b>${esc(k)}</b><p>${esc(v)}</p></div>`).join("");
+
+const firstSentence = (t, min = 1) => { let out = "", rest = t; while (rest && out.length < min) { const m = rest.match(/^(.+?[.!?])(\s+|$)/); if (!m) { out += rest; break; } out += (out ? " " : "") + m[1]; rest = rest.slice(m[0].length); } return out; };
+document.querySelector("#board tbody").innerHTML = D.tests.map(t => {
+  const o = t.outcome || "not run yet";
+  const fs = firstSentence(o, 150), rest = o.slice(fs.length).trim();
+  const chip = t.chip === "pending" ? "pending" : (t.chip === "as expected" ? "hold" : (t.chip === "partly" || t.chip === "in part") ? "" : "weak");
+  return `<tr><td>${t.n}</td><td><b style="font-weight:500">${esc(t.title)}</b><span class="when">written ${esc(t.written)}</span>${esc(firstSentence(t.expected, 60))}</td><td>${rest ? `<details><summary>${esc(fs)}</summary>${esc(rest)}</details>` : esc(fs)}</td><td><span class="chip ${chip}">${esc(t.chip)}</span></td></tr>`;
+}).join("");
+
+const md = SEEDS.map(s => `seed ${s}: ${(S(s).seconds / 3600).toFixed(1)} h, ${S(s).evaluations.toLocaleString("en")} circuits scored`).join("; ");
+document.getElementById("method").innerHTML = [
+  ["Search", "The paper's Algorithm 1 and Table 2: 5 children per generation, 800 generations, swap probability 0.7, attribution-weighted proposals half the time, 1,000 training prompts. Elitist: a child replaces the circuit only if its loss is lower."],
+  ["Starting circuit", "MIB's EAP-IG-inputs settings (patching, 5 integrated-gradient steps, 1,000 prompts); the top 162 edges by size of score, about 0.5% of GPT-2 small's 32,491."],
+  ["Loss", "The paper's Eq. 8: mean over prompts of the absolute gap between the circuit's logit difference and the full model's."],
+  ["Loss or swap (finding 5)", "For each strict reversal, the change in logit difference it makes on each prompt at the start is added to the logit differences of the circuit it was kept on, and the loss recomputed. How much of the reversal (effect where kept minus effect at the start) that reproduces is the loss part. Also reported the other way round, with the kept change added to the start, and as the average of the two orders."],
+  ["Replay", "Each kept swap is applied to the starting circuit; strict reversal means its effect there is below −2 paired standard errors. Seeds 0, 1 and 2 share the starting circuit."],
+  ["Data and model", "mib-bench/ioi at revision e5f3468; gpt2 at revision 607a30d; TransformerLens 3.9.0."],
+  ["Deviations", "My scorer in place of MIB's evaluate_graph (equal to within 3e-5); CPU and float32 in place of a GPU; TransformerLens pinned below 4, which removed the model class MIB uses; a device patch to the vendored code."],
+  ["Compute", `An Apple M2 Pro laptop CPU. ${md}.`],
+].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+
+/* ---------- terms ---------- */
+const TERMS = {
+  circuit: "A small part of the model, kept as a set of edges, with everything else replaced by its value on a different prompt. Here: 162 of GPT-2 small's 32,491 edges.",
+  edge: "One line along which a component (an attention head, an MLP or the input) feeds a later one: into its query, key or value, or into the output.",
+  eapig: "Edge attribution patching with integrated gradients: a cheap estimate of how much each edge matters, computed once on the full model. MIB uses it to pick the starting circuit.",
+  swap: "One change the search makes: remove one or two edges and add one or two. A kept swap is one that lowered the loss and was accepted.",
+  ioi: "Indirect object identification: prompts like 'When Mary and John went to the store, John gave a drink to', where the right answer is Mary.",
+  ld: "How much more the model prefers the right name than the wrong one, measured on the logits.",
+  se: "How much an average over the 1,000 prompts would vary by chance. Two standard errors below zero is the paper's line for a real reversal.",
+  faith: "The paper's and MIB's score for how well a circuit stands in for the model: 1 when its average logit difference equals the full model's, 0 when it equals an empty circuit's. It can go above 1.",
+  mib: "The Mechanistic Interpretability Benchmark (Mueller et al., 2025). Its circuit track supplies the IOI prompts, the way starting circuits are chosen, and the scorer the paper uses.",
+  epistasis: "A term from genetics: one change's effect depends on which other changes are present. Here, a swap's effect depends on the rest of the circuit.",
+};
+const pop = document.getElementById("pop");
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button.term");
+  if (!b) { if (!e.target.closest || !e.target.closest("#pop")) pop.style.display = "none"; return; }
+  pop.innerHTML = `<b>${esc(b.textContent)}</b>: ${esc(TERMS[b.dataset.t])}`;
+  pop.style.display = "block";
+  const r = b.getBoundingClientRect();
+  pop.style.left = Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12) + "px";
+  pop.style.top = (scrollY + r.bottom + 8) + "px";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") pop.style.display = "none"; });
+
+function all() { TIPS.clear(); drawCirc(); redraws.forEach(f => f()); draw7(); }
+all();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(all, 120); });
+}
+</script>
+</body>
+</html>

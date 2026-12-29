@@ -1,0 +1,110 @@
+{
+ "prompts": 200,
+ "passed": true,
+ "rows": [
+  {
+   "circuit": "empty",
+   "active_edges": 0,
+   "nodes": 0,
+   "mib_mean": -2.05649,
+   "fast_mean": -2.05649,
+   "max_abs_gap": 2.2649765014648438e-05,
+   "mib_seconds": 23.57,
+   "fast_seconds": 0.051
+  },
+  {
+   "circuit": "EAP-IG top 32",
+   "active_edges": 20,
+   "nodes": 12,
+   "mib_mean": -2.00668,
+   "fast_mean": -2.00668,
+   "max_abs_gap": 2.4199485778808594e-05,
+   "mib_seconds": 27.34,
+   "fast_seconds": 0.404
+  },
+  {
+   "circuit": "EAP-IG top 162",
+   "active_edges": 141,
+   "nodes": 30,
+   "mib_mean": 0.95478,
+   "fast_mean": 0.95478,
+   "max_abs_gap": 2.5033950805664062e-05,
+   "mib_seconds": 28.13,
+   "fast_seconds": 0.836
+  },
+  {
+   "circuit": "EAP-IG top 650",
+   "active_edges": 607,
+   "nodes": 69,
+   "mib_mean": 3.7339,
+   "fast_mean": 3.7339,
+   "max_abs_gap": 2.3365020751953125e-05,
+   "mib_seconds": 30.02,
+   "fast_seconds": 1.63
+  },
+  {
+   "circuit": "EAP-IG top 3249",
+   "active_edges": 3196,
+   "nodes": 142,
+   "mib_mean": 3.04481,
+   "fast_mean": 3.04481,
+   "max_abs_gap": 2.6226043701171875e-05,
+   "mib_seconds": 30.22,
+   "fast_seconds": 2.93
+  },
+  {
+   "circuit": "top 162, mutation 1 (1 out, 1 in)",
+   "active_edges": 142,
+   "nodes": 31,
+   "mib_mean": -0.05447,
+   "fast_mean": -0.05447,
+   "max_abs_gap": 2.384185791015625e-05,
+   "mib_seconds": 28.83,
+   "fast_seconds": 0.867
+  },
+  {
+   "circuit": "top 162, mutation 2 (1 out, 1 in)",
+   "active_edges": 141,
+   "nodes": 30,
+   "mib_mean": 0.72238,
+   "fast_mean": 0.72237,
+   "max_abs_gap": 2.110004425048828e-05,
+   "mib_seconds": 28.79,
+   "fast_seconds": 0.879
+  },
+  {
+   "circuit": "top 162, mutation 3 (2 out, 2 in)",
+   "active_edges": 141,
+   "nodes": 31,
+   "mib_mean": 0.97047,
+   "fast_mean": 0.97047,
+   "max_abs_gap": 2.2649765014648438e-05,
+   "mib_seconds": 29.02,
+   "fast_seconds": 0.876
+  },
+  {
+   "circuit": "top 162, mutation 4 (1 out, 1 in)",
+   "active_edges": 141,
+   "nodes": 30,
+   "mib_mean": 1.02289,
+   "fast_mean": 1.02289,
+   "max_abs_gap": 2.5153160095214844e-05,
+   "mib_seconds": 29.29,
+   "fast_seconds": 0.833
+  },
+  {
+   "circuit": "top 162, mutation 5 (2 out, 2 in)",
+   "active_edges": 142,
+   "nodes": 31,
+   "mib_mean": 0.55678,
+   "fast_mean": 0.55678,
+   "max_abs_gap": 3.0279159545898438e-05,
+   "mib_seconds": 29.2,
+   "fast_seconds": 0.842
+  },
+  {
+   "circuit": "full model",
+   "max_abs_gap": 0.0
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+W1229 15:26:45.006000 85037 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 7864.35it/s]
+Loaded pretrained model gpt2-small into HookedTransformer
+cached training prompts in 99s
+start loss 2.7500 (run: 2.7500)
+k=  8 d=  7 start: whole -0.1892 = removal -0.2112 + addition +0.0215 + +0.0004 | kept: whole +0.1016 = removal +0.0955 + addition -0.0020 | rebuilt 1.6794 vs 1.6794 (15s)
+k= 11 d= 10 start: whole -0.0450 = removal -0.0450 + addition -0.0001 + +0.0000 | kept: whole +0.0210 = removal +0.0209 + addition +0.0001 | rebuilt 1.5396 vs 1.5396 (16s)
+k= 13 d= 12 start: whole -0.0783 = removal -0.0617 + addition -0.0165 + -0.0001 | kept: whole +0.0034 = removal +0.0053 + addition -0.0012 | rebuilt 1.5097 vs 1.5097 (16s)
+k= 14 d= 13 start: whole -0.0219 = removal -0.0219 + addition +0.0000 + +0.0000 | kept: whole +0.0211 = removal +0.0230 + addition -0.0017 | rebuilt 1.5063 vs 1.5063 (13s)
+k= 17 d= 16 start: whole -0.0170 = removal -0.0350 + addition +0.0175 + +0.0005 | kept: whole +0.0052 = removal +0.0040 + addition +0.0005 | rebuilt 1.4677 vs 1.4677 (16s)
+k= 19 d= 18 start: whole -0.3728 = removal -0.3726 + addition -0.0002 + -0.0000 | kept: whole +0.0066 = removal +0.0065 + addition +0.0001 | rebuilt 1.4551 vs 1.4551 (16s)
+k= 21 d= 20 start: whole -0.0294 = removal -0.0295 + addition +0.0001 + +0.0000 | kept: whole +0.0179 = removal +0.0179 + addition -0.0000 | rebuilt 1.4310 vs 1.4310 (15s)
+k= 22 d= 21 start: whole -0.2842 = removal -0.2841 + addition +0.0004 + -0.0005 | kept: whole +0.0032 = removal +0.0057 + addition -0.0030 | rebuilt 1.4130 vs 1.4130 (15s)
+k= 23 d= 22 start: whole -0.0458 = removal -0.0390 + addition -0.0069 + +0.0000 | kept: whole +0.0041 = removal +0.0067 + addition -0.0021 | rebuilt 1.4098 vs 1.4098 (15s)
+k= 24 d= 23 start: whole -0.0743 = removal -0.0752 + addition +0.0009 + +0.0000 | kept: whole +0.0054 = removal +0.0056 + addition -0.0000 | rebuilt 1.4057 vs 1.4057 (15s)
+k= 27 d= 26 start: whole -0.0228 = removal -0.0228 + addition +0.0000 + +0.0000 | kept: whole +0.0026 = removal +0.0026 + addition +0.0001 | rebuilt 1.3889 vs 1.3889 (12s)
+k= 28 d= 27 start: whole -0.0364 = removal -0.0364 + addition +0.0000 + +0.0000 | kept: whole +0.0160 = removal +0.0161 + addition -0.0000 | rebuilt 1.3862 vs 1.3862 (15s)
+k= 32 d= 31 start: whole -0.0569 = removal +0.0000 + addition -0.0569 + +0.0000 | kept: whole +0.0013 = removal +0.0000 + addition +0.0013 | rebuilt 1.3578 vs 1.3578 (16s)
+k= 34 d= 33 start: whole -0.0523 = removal -0.0390 + addition -0.0127 + -0.0006 | kept: whole +0.0047 = removal -0.0001 + addition +0.0048 | rebuilt 1.3563 vs 1.3563 (13s)
+k= 36 d= 35 start: whole -0.0066 = removal -0.0066 + addition -0.0000 + +0.0000 | kept: whole +0.0027 = removal +0.0027 + addition -0.0000 | rebuilt 1.3512 vs 1.3512 (16s)
+k= 38 d= 37 start: whole -0.0470 = removal -0.0470 + addition +0.0000 + +0.0000 | kept: whole +0.0016 = removal +0.0015 + addition +0.0001 | rebuilt 1.3400 vs 1.3400 (14s)
+k= 47 d= 46 start: whole -0.0493 = removal -0.0493 + addition +0.0000 + -0.0000 | kept: whole +0.0040 = removal +0.0040 + addition -0.0000 | rebuilt 1.3120 vs 1.3120 (15s)
+k= 53 d= 52 start: whole -0.0851 = removal -0.0673 + addition -0.0181 + +0.0003 | kept: whole +0.0042 = removal +0.0000 + addition +0.0042 | rebuilt 1.2958 vs 1.2958 (13s)
+k= 54 d= 53 start: whole -0.0219 = removal -0.0219 + addition +0.0000 + -0.0000 | kept: whole +0.0023 = removal +0.0023 + addition -0.0000 | rebuilt 1.2917 vs 1.2917 (10s)
+k= 58 d= 57 start: whole -0.0179 = removal -0.0179 + addition +0.0000 + +0.0000 | kept: whole +0.0023 = removal +0.0000 + addition +0.0023 | rebuilt 1.2878 vs 1.2878 (10s)
+k= 81 d= 80 start: whole -0.0628 = removal -0.0597 + addition -0.0030 + -0.0001 | kept: whole +0.0040 = removal +0.0000 + addition +0.0040 | rebuilt 1.2438 vs 1.2438 (13s)
+k= 83 d= 82 start: whole -0.0271 = removal -0.0270 + addition -0.0000 + +0.0000 | kept: whole +0.0000 = removal +0.0000 + addition +0.0000 | rebuilt 1.2397 vs 1.2397 (13s)
+k= 86 d= 85 start: whole -0.0831 = removal -0.0831 + addition -0.0000 + -0.0000 | kept: whole +0.0012 = removal +0.0012 + addition +0.0000 | rebuilt 1.2378 vs 1.2378 (16s)
+k=102 d=101 start: whole -0.1004 = removal -0.1029 + addition +0.0025 + -0.0000 | kept: whole +0.0014 = removal +0.0000 + addition +0.0014 | rebuilt 1.2208 vs 1.2208 (12s)
+k=104 d=103 start: whole -0.0007 = removal +0.0000 + addition -0.0007 + +0.0000 | kept: whole +0.0011 = removal +0.0000 + addition +0.0011 | rebuilt 1.2180 vs 1.2180 (10s)
+k=112 d=111 start: whole -0.0011 = removal +0.0000 + addition -0.0011 + +0.0000 | kept: whole +0.0021 = removal -0.0000 + addition +0.0021 | rebuilt 1.2068 vs 1.2068 (12s)
+k=114 d=113 start: whole -0.1165 = removal -0.1165 + addition -0.0000 + +0.0000 | kept: whole +0.0063 = removal +0.0063 + addition -0.0000 | rebuilt 1.2031 vs 1.2031 (14s)
+k=126 d=125 start: whole -0.0052 = removal +0.0000 + addition -0.0052 + +0.0000 | kept: whole +0.0022 = removal -0.0015 + addition +0.0037 | rebuilt 1.1748 vs 1.1748 (15s)
+k=127 d=126 start: whole -0.2365 = removal -0.2365 + addition +0.0000 + +0.0000 | kept: whole +0.0001 = removal +0.0001 + addition -0.0000 | rebuilt 1.1726 vs 1.1726 (12s)
+k=128 d=127 start: whole -0.1189 = removal -0.1189 + addition +0.0000 + +0.0000 | kept: whole +0.0005 = removal +0.0000 + addition +0.0005 | rebuilt 1.1725 vs 1.1725 (13s)
+k=133 d=132 start: whole -0.3700 = removal -0.3793 + addition +0.0093 + -0.0000 | kept: whole +0.0000 = removal -0.0019 + addition +0.0021 | rebuilt 1.1704 vs 1.1704 (15s)
+k=136 d=135 start: whole -0.2078 = removal -0.2078 + addition +0.0000 + +0.0000 | kept: whole +0.0004 = removal +0.0004 + addition +0.0000 | rebuilt 1.1673 vs 1.1673 (12s)
+k=140 d=139 start: whole -0.0001 = removal +0.0000 + addition -0.0001 + +0.0000 | kept: whole +0.0000 = removal +0.0000 + addition +0.0000 | rebuilt 1.1638 vs 1.1638 (10s)
+k=152 d=151 start: whole -0.1225 = removal -0.1225 + addition +0.0000 + +0.0000 | kept: whole +0.0006 = removal +0.0007 + addition -0.0000 | rebuilt 1.1438 vs 1.1438 (12s)
+k=163 d=162 start: whole -0.0617 = removal -0.0617 + addition -0.0000 + +0.0000 | kept: whole +0.0033 = removal +0.0033 + addition +0.0000 | rebuilt 1.1268 vs 1.1268 (12s)
+k=227 d=226 start: whole -0.0426 = removal -0.0426 + addition -0.0000 + -0.0000 | kept: whole +0.0000 = removal +0.0000 + addition +0.0000 | rebuilt 1.0575 vs 1.0575 (12s)
+{
+ "reversals": 36,
+ "removal_driven": 31,
+ "addition_driven": 5,
+ "both": 0,
+ "removal_driven_and_nearly_free_where_kept": 31,
+ "max_rebuild_gap": 0.0,
+ "medians": {
+  "start_whole": -0.050807517021894455,
+  "start_removal": -0.04598028212785721,
+  "start_addition": -4.7981738582336675e-09,
+  "start_interaction": 0.0,
+  "kept_whole": 0.002652406692504883,
+  "kept_removal": 0.0013675816007889807,
+  "kept_addition": 7.546022516180528e-06,
+  "kept_interaction": 6.905756966268939e-09
+ },
+ "sums": {
+  "start_whole": -3.1113648453901988,
+  "start_removal": -3.0418857070617378,
+  "start_addition": -0.06942328634362815,
+  "start_interaction": -5.5851984832822055e-05,
+  "kept_whole": 0.2547171115875244,
+  "kept_removal": 0.22871318077063185,
+  "kept_addition": 0.018504965808476603,
+  "kept_interaction": 0.007498965008415959
+ },
+ "evaluations": 158,
+ "cache_hits": 23,
+ "branch": "claim: mostly removals the evolved circuit had stopped needing"
+}
