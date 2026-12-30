@@ -294,6 +294,7 @@ summed removal effect (1.290), and removals carry 89% of the first 25 swaps' gai
 1.448). By the reading written above, seed 0's single largest gain was in part luck of the
 draw: two seeds of three took it, one never did. Why seed 2 never did is E-008's question
 (Test 14): after its swap 6, removing the edge was worth nothing.
+*Scored since 2026-12-30 by `src/score_test11.py` (results/test11.json), which reproduces every number above; until then it was an inline script.*
 
 ---
 

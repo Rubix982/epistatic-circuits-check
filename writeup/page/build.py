@@ -332,6 +332,19 @@ numbers = {
     "e007_note": "" if e007 else "Card E-007 had not finished when this page was built.",
     "e008_note": "" if e008 else "Card E-008 had not finished when this page was built.",
 }
+# "How the test changed": every number from the results file that holds it, none typed into the template.
+_wire0, _split0 = load("reversal_wiring_seed0.json"), load("split_reversals_seed0.json")
+_all0, _signs0, _t11, _paths = load("split_all_swaps_seed0.json"), load("deleted_edge_signs_seed0.json"), load("test11.json"), load("paths_to_107_seed0.json")
+_rep0 = load("run_seed0.json")["replay"]
+numbers.update({
+    "h_s0_share": round(100 * _rep0["strict_reversal_share"]),
+    "h_wiring_left": round(100 * _wire0["summary"]["same_wiring"]["strict_reversals"] / _wire0["summary"]["replayable"]),
+    "h_rd": _split0["summary"]["removal_driven"], "h_rev": _split0["summary"]["reversals"],
+    "h_removal": round(100 * _all0["summary"]["removal_share"]),
+    "h_neg_del": round(100 * _signs0["summary"]["negative_share_deleted"]), "h_neg_start": round(100 * _signs0["summary"]["negative_share_start"]),
+    "h_t11_s0": round(100 * next(x for x in _t11["seeds"] if x["seed"] == 0)["p2"]["all_negative_share"]),
+    "h_paths": _paths["summary"]["with_path"], "h_paths_n": _paths["summary"]["edges"],
+})
 for i, f in enumerate(findings, 1):
     numbers[f"F{i}"] = f
 for i, c in enumerate(CLAIMS, 1):

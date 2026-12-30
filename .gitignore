@@ -5,3 +5,6 @@ __pycache__/
 runs/*/cache/
 .DS_Store
 paper/
+
+# films and reports made by writeup/video/make.sh
+writeup/video/out/
