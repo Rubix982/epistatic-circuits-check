@@ -16,14 +16,14 @@ for f in timeline.js strip.js; do
 done
 case " $* " in *" --data "*) rm -f "$v/data.js" ;; esac
 [ -f "$v/data.js" ] || .venv/bin/python "$v/data.py"
-film() {   # film <name> <size>
-  node "$pb/video/make.mjs" "$v/index.html" --size "$2" --secs 60-95 --out "$v/out/$1"
+film() {   # film <name> <size> <width it is shown at: 390 for a phone, 830 for a README on a desktop>
+  node "$pb/video/make.mjs" "$v/index.html" --size "$2" --shown "$3" --secs 60-95 --out "$v/out/$1"
   node "$pb/video/render.mjs" "$v/index.html" --size "$2" --stills poster --out "$v/out/$1/poster.mp4" >/dev/null
   mv "$v/out/$1/stills/poster.png" "$v/out/$1/poster.png" && rmdir "$v/out/$1/stills"
 }
-[ "$which" = wide ] || film tall 1080x1350
+[ "$which" = wide ] || film tall 1080x1350 390
 if [ "$which" != tall ]; then
-  film wide 1600x1000
+  film wide 1600x1000 830
   ffmpeg -y -loglevel error -i "$v/out/wide/poster.png" -vf scale=1200:750:flags=lanczos -q:v 3 "$v/out/card.jpg"
 fi
 ls -l "$v"/out/*/video.mp4 "$v"/out/*/poster.png 2>/dev/null
