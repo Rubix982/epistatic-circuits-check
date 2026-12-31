@@ -20,10 +20,13 @@ for f in timeline.js strip.js scene3d.js; do
 done
 cp "$pb/video/lib/vendor/three.js" "$pb/video/lib/vendor/three.LICENSE" "$v/"   # three.js, bundled as one script (MIT)
 case " $* " in *" --data "*) rm -f "$v/data.js" ;; esac
+# The video's length follows from its captions' reading time; this range only catches a runaway (2026-12-31: the
+# writing pass added a title sentence and split three beats, 201 s -> 229 s).
+SECS=180-240
 [ -f "$v/data.js" ] || .venv/bin/python "$v/data.py"
 if [ "$which" = check ]; then
-  node "$pb/video/make.mjs" "$v/index.html" --size 1080x1350 --shown 390 --secs 180-220 --out "$v/out/check/1080x1350" --text
-  node "$pb/video/make.mjs" "$v/index.html" --size 1600x1000 --shown 830 --secs 180-220 --out "$v/out/check/1600x1000" --text
+  node "$pb/video/make.mjs" "$v/index.html" --size 1080x1350 --shown 390 --secs "$SECS" --out "$v/out/check/1080x1350" --text
+  node "$pb/video/make.mjs" "$v/index.html" --size 1600x1000 --shown 830 --secs "$SECS" --out "$v/out/check/1600x1000" --text
   exit 0
 fi
 if [ "$which" = storyboard ]; then
@@ -31,7 +34,7 @@ if [ "$which" = storyboard ]; then
   exit 0
 fi
 film() {   # film <name> <size> <width it is shown at: 390 for a phone, 830 for a README on a desktop>
-  node "$pb/video/make.mjs" "$v/index.html" --size "$2" --shown "$3" --secs 180-220 --out "$v/out/$1"
+  node "$pb/video/make.mjs" "$v/index.html" --size "$2" --shown "$3" --secs "$SECS" --out "$v/out/$1"
   node "$pb/video/render.mjs" "$v/index.html" --size "$2" --stills poster --out "$v/out/$1/poster.mp4" >/dev/null
   mv "$v/out/$1/stills/poster.png" "$v/out/$1/poster.png" && rmdir "$v/out/$1/stills"
 }
