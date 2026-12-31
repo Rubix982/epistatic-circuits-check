@@ -14,7 +14,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The swap that hurt, then helped</title>
+<title>In a small AI model, most of what looks like connections depending on each other comes from how the score is counted.</title>
 <style>
   @font-face { font-family: Sora; src: url(fonts/Sora.ttf); font-weight: 100 800; }
   @font-face { font-family: Figtree; src: url(fonts/Figtree.ttf); font-weight: 300 900; }
@@ -26,7 +26,7 @@
   #bar { position: absolute; left: 0; right: 0; top: 0; height: 230px; box-sizing: border-box; padding: 0 60px; display: flex; align-items: center;
          background: #11151e; border-bottom: 1px solid var(--rule); font-size: 52px; line-height: 1.18; font-weight: 500; color: var(--hi); }
   #caption { text-wrap: balance; }
-  #title { position: absolute; left: 70px; top: 330px; width: 940px; font: 600 118px/1.04 Sora, sans-serif; letter-spacing: -.025em; color: var(--hi); }
+  #title { position: absolute; left: 70px; top: 300px; width: 940px; font: 600 72px/1.12 Sora, sans-serif; text-wrap: balance; letter-spacing: -.025em; color: var(--hi); }
   .sheet { position: absolute; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; box-sizing: border-box; }
   .in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .lab { font-size: 40px; color: var(--ink2); }
@@ -96,11 +96,9 @@
   #other { margin-top: 22px; font-size: 48px; }
   #sketch { display: block; margin-top: 30px; }
   #sameL { text-align: center; color: var(--hi); }
-  #lim { margin-top: 34px; font-size: 48px; line-height: 1.25; color: var(--ink2); }
 
   #end .in { width: 980px; height: 900px; padding: 64px 56px; box-sizing: border-box; }
-  #end h1 { font: 600 92px/1.05 Sora, sans-serif; letter-spacing: -.02em; margin: 0 0 30px; color: var(--hi); }
-  #end p { margin: 0 0 40px; font-size: 48px; line-height: 1.3; color: var(--ink2); }
+  #end h1 { font: 600 52px/1.15 Sora, sans-serif; text-wrap: balance; letter-spacing: -.02em; margin: 0 0 30px; color: var(--hi); }
   #end .k { font-size: 40px; color: var(--ink2); margin-top: 34px; }
   #end .u { font-size: 46px; line-height: 1.25; color: #9cc8ff; word-break: break-word; }
 
@@ -108,7 +106,7 @@
   .wide, .wide body { width: 1600px; height: 1000px; }
   .wide #stage { top: 0; width: 1600px; height: 860px; }
   .wide #bar { top: 860px; height: 140px; font-size: 42px; border-bottom: 0; border-top: 1px solid var(--rule); }
-  .wide #title { left: 160px; top: 300px; width: 1280px; font-size: 112px; }
+  .wide #title { left: 160px; top: 260px; width: 1280px; font-size: 68px; }
   .wide #card .in { width: 1360px; height: 310px; padding: 34px 44px; }
   .wide #sent { font-size: 48px; }
   .wide #r1 { top: 176px; } .wide #r2 { top: 238px; } .wide .row .bar { width: 760px; }
@@ -123,13 +121,13 @@
   .wide #word { font-size: 112px; min-height: 118px; }
   .wide .gloss { font-size: 46px; margin-top: 20px; }
   .wide #barbox { margin-top: 36px; }
-  .wide #lim { margin-top: 18px; font-size: 40px; } .wide #other { font-size: 40px; } .wide #both .r { font-size: 42px; }
+  .wide #other { font-size: 40px; } .wide #both .r { font-size: 42px; }
   .wide #end .in { width: 1240px; height: 780px; padding: 50px 56px; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="title">The swap that hurt, then helped</div>
+  <div id="title">In a small AI model, most of what looks like connections depending on each other comes from how the score is counted.</div>
   <div class="sheet" id="card"><div class="in">
     <div id="sent"></div>
     <div class="row" id="r1"><span class="lab">whole model</span><span class="bar"><i id="b1"></i></span></div>
@@ -143,7 +141,7 @@
   <div class="sheet face" id="lab"><div class="in">
     <canvas id="dots"></canvas>
     <canvas id="throw"></canvas>
-    <div class="lab" id="avgl">average distance</div>
+    <div class="lab" id="avgl">score</div>
     <div class="num" id="avg"></div>
     <div class="lab" id="which"></div>
     <div class="lab" id="count"></div>
@@ -176,22 +174,20 @@
       <div class="big"><span id="n81">0</span> <small id="nkept"></small></div>
       <div class="say">kept swaps that would clearly have hurt at the start, over three runs</div>
       <canvas id="squares"></canvas>
-      <div class="brow" id="bw1"><span class="lab">GPT-2, here</span><span class="bar"><i id="bg"></i></span><span class="num" id="vg">0%</span></div>
-      <div class="brow" id="bw2"><span class="lab">the paper's model</span><span class="bar"><i id="bp"></i></span><span class="num" id="vp">0%</span></div>
+      <div class="brow" id="bw1"><span class="lab">in GPT-2</span><span class="bar"><i id="bg"></i></span><span class="num" id="vg">0%</span></div>
+      <div class="brow" id="bw2"><span class="lab">in the paper's model</span><span class="bar"><i id="bp"></i></span><span class="num" id="vp">0%</span></div>
     </div>
     <div class="panel" id="st2">
       <div class="big" id="n90">0%</div>
-      <div class="say">of the flip, from what each swap did at the start alone</div>
+      <div class="say">of the change from hurting to helping</div>
       <div id="barbox"><div id="track"></div><div id="fill"></div><div id="rest"></div><div class="lab" id="restL">the rest</div><div id="tick"></div></div>
       <div class="lab" id="other"></div>
       <svg id="sketch"><line id="skLine"/><circle id="skL" r="16"/><circle id="skR" r="16"/><path id="brL" stroke-width="4" fill="none"/><path id="brR" stroke-width="4" fill="none"/></svg>
       <div class="lab" id="sameL">same distance, same score</div>
-      <div id="lim">One model (GPT-2 small), one task, three search runs.</div>
     </div>
   </div></div>
   <div class="sheet face" id="end"><div class="in">
-    <h1>The swap that hurt, then helped</h1>
-    <p>GPT-2 small, one task, 162 connections kept, three search runs.</p>
+    <h1></h1>
     <div class="k">The writeup</div><div class="u">rubix982.github.io/open-concept-lab/<br>demos/epistatic-circuits-check</div>
     <div class="k">Data and code</div><div class="u">github.com/Rubix982/<br>epistatic-circuits-check</div>
   </div></div>
@@ -207,7 +203,11 @@ const { ramp, glide, lerp, between, place, show, captions, seeded, count, bar, f
 const q = new URLSearchParams(location.search), WIDE = +q.get("w") === 1600;
 document.documentElement.classList.toggle("wide", WIDE);
 const D = window.DATA, G = D.gaps, N = G.start.length, EX = D.example, ex = D.sentence;
-const OPEN = 2.7;   // the title alone, before the story starts
+// The title states the finding (a hook here read as AI writing, 2026-12-31), so it stays up for its reading time;
+// the end card repeats it from the same element, so the two can't drift apart.
+const TITLE = document.getElementById("title").textContent;
+const OPEN = Timeline.readFor(TITLE);   // the title alone, before the story starts
+document.querySelector("#end h1").textContent = TITLE;
 
 // Every number the story says, from data.js.
 const pct = (x) => Math.round(100 * x) + "%", fmt = (x) => x.toLocaleString("en-US");
@@ -226,32 +226,36 @@ const PAPER = { flipped: 24, of: 167 }, SH = D.shares, NS = fmt(N);
 const B = Timeline.beats([
   { id: "why", lead: 0, moves: 6.6, role: "why", say: "Researchers try to understand an AI model by finding the small part of it that does one job." },
   { id: "job", moves: 3.4, say: "Take this job: finish the sentence with the right name." },
-  { id: "bar", moves: 2.0, say: `GPT-2, a small language model, picks ${ex.right} over ${ex.wrong}. The bar shows how strongly.` },
+  { id: "bar", moves: 2.0, say: `GPT-2, a small AI model, picks ${ex.right} over ${ex.wrong}. The bar shows how strongly.` },
   { id: "keep", moves: 3.0, say: `Now keep only ${D.budget} of its ${fmt(D.edges_total)} connections, and switch the rest off.` },
   { id: "weaker", moves: 2.0, say: `This small part still picks ${ex.right}, but less strongly than the whole model.` },
   { id: "goal", moves: 3.2, say: `The goal is a small part that matches the whole model on ${NS} sentences like this one.` },
-  { id: "dots", moves: 2.4, say: "Each dot is one sentence. The line is the whole model." },
-  { id: "sides", moves: 1.4, say: "Dots left of the line pick the right name too weakly. Dots to the right pick it too strongly." },
-  { id: "search", moves: 3.0, say: "A search swaps one connection for another, and keeps the swap if the dots get closer to the line on average." },
-  { id: "claim", moves: 2.4, say: "A recent paper found that swaps the search kept would often have hurt if made at the very start." },
+  { id: "dots", moves: 2.4, say: "Each dot is one of those sentences, and the line is where the whole model sits." },
+  { id: "sides", moves: 1.4, say: "A dot left of the line picks the right name too weakly, and a dot to the right picks it too strongly." },
+  { id: "search", moves: 3.0, say: "A search then swaps one connection for another, and keeps the swap if it lowers the score." },
+  { id: "scoreis", say: "The score is the dots' average distance from the line." },
+  { id: "claim", moves: 2.4, say: "A recent paper tried each kept swap again on the small part the search started from." },
+  { id: "flip", say: "Some of them flipped: they would have hurt there." },
   { id: "name", moves: 2.2, defines: ["epistasis"], say: "Biologists call this epistasis: one gene's effect depends on which other genes are there." },
-  { id: "reads", moves: 1.0, say: "The paper reads it the same way: a connection's value depends on which others are kept." },
-  { id: "found", moves: 4.2, say: `I found it in GPT-2 too, and more often: of ${NKEPT} kept swaps I could try at the start, ${NFLIP} would clearly have hurt.` },
-  { id: "share", moves: 2.2, say: `That is ${pct(NFLIP / NKEPT)}. The paper found ${pct(PAPER.flipped / PAPER.of)}, in another model.` },
-  { id: "follow", moves: 1.6, say: `Take swap 8. At the start, ${SHORT0} of the dots are left of the line: too weak.` },
-  { id: "swap8", moves: 5.0, say: `Swap 8 makes the answers weaker still, and ${AWAY8} of the ${NS} dots move away from the line.` },
-  { id: "swap7", moves: 5.8, say: "But the search made swap 8 later, just after swap 7 cut off a part of the model that holds the answer back." },
-  { id: "past", moves: 0.6, say: `That pushed most dots past the line: now ${PAST7} are too strong.` },
-  { id: "swap8b", moves: 4.7, say: `Swap 8 again makes the answers weaker. Now that brings ${BACK8} dots closer and ${N - BACK8} further, so the search keeps it.` },
+  { id: "reads", moves: 1.0, say: "The paper reads the flips the same way: a connection's value depends on which other connections are kept." },
+  { id: "found", moves: 4.2, say: `I found flips in GPT-2 too: of the ${NKEPT} kept swaps I could try again at the start, ${NFLIP} clearly hurt there.` },
+  { id: "share", moves: 2.2, say: `That is ${pct(NFLIP / NKEPT)}, against the ${pct(PAPER.flipped / PAPER.of)} the paper found in another model.` },
+  { id: "follow", moves: 1.6, say: `Take swap 8, one of the ${NFLIP}. At the start, ${SHORT0} of the dots are left of the line, too weak.` },
+  { id: "swap8", moves: 5.0, say: `Made at the start, swap 8 weakens the answer further, and ${AWAY8} of the ${NS} dots move away from the line.` },
+  { id: "swap7", moves: 5.8, say: "But the search made swap 8 later, just after swap 7 switched off a connection that was holding the answer back." },
+  { id: "past", moves: 0.6, say: `With that connection off, ${PAST7} of the dots are past the line, too strong.` },
+  { id: "swap8b", moves: 4.7, say: `Swap 8 still weakens the answer, but now that brings ${BACK8} dots closer and ${N - BACK8} further away, so the search keeps it.` },
   { id: "both", moves: 2.4, say: `Swap 8 weakened the answer both times: on ${WEAK0} of the ${NS} sentences at the start, and on ${WEAK1} where it was kept.` },
-  { id: "side", moves: 2.6, say: "What changed is which side of the line they were on." },
-  { id: "throw", moves: 4.6, say: "It's like throwing at a target. Throwing softer hurts when you land short and helps when you land long." },
-  { id: "test", moves: 1.6, say: "I tested every swap that flipped: take what it did to each sentence at the start, and apply that where the search kept it." },
-  { id: "ninety", moves: 2.6, say: `That alone gives ${pct(SH.start_effect)} of the flip, or ${pct(SH.other_order)} measured the other way round.` },
+  { id: "side", moves: 2.6, say: "What changed is which side of the line the dots were on." },
+  { id: "throw", moves: 4.6, say: "Throwing at a target works the same way: throwing softer hurts when you land short and helps when you land long." },
+  { id: "test", moves: 1.6, say: `For each of the ${NFLIP} flips, I took what the swap did to every sentence at the start.` },
+  { id: "apply", say: "Then I applied exactly that where the search kept the swap." },
+  { id: "ninety", moves: 3.2, say: `That alone accounts for ${pct(SH.start_effect)} of the change from hurting to helping, or ${pct(SH.other_order)} done the other way round.` },
   { id: "score", moves: 2.2, say: "The score counts how far each dot is from the line, not which side it's on." },
   { id: "turn", moves: 0.6, role: "turn", say: "So most of this epistasis comes from how the score is counted." },
-  { id: "limits", moves: 1.6, role: "limits", say: "The rest may be real dependence between connections. This is one model, one task and three runs." },
-  { id: "end", moves: 6.5, say: "The full check, with its data and code:" },
+  { id: "limits", moves: 1.6, role: "limits", say: "The rest may be real dependence between connections." },
+  { id: "scope", say: "I tested only one model on one task, and ran the search three times." },
+  { id: "end", moves: 6.5, say: "The writeup, the data and the code are at these addresses." },
 ]);
 const w = B.when, SECS = OPEN + B.end;
 window.__story = Timeline.story(B, OPEN, { terms: ["GPT-2"] });
@@ -297,7 +301,7 @@ function setup() {
   $("#ans").textContent = ex.right;
   $("#tag").textContent = $("#cardTag").textContent = `${ex.wrong} and ${ex.right}`;
   $("#nkept").textContent = `of ${NKEPT}`;
-  $("#other").textContent = `${pct(SH.other_order)} measured the other way round`;
+  $("#other").textContent = `${pct(SH.other_order)} done the other way round`;
   $("#tick").style.left = (100 * SH.other_order) + "%";
   $("#rest").style.left = (100 * SH.start_effect) + "%"; $("#rest").style.width = (100 * (1 - SH.start_effect)) + "%";
   const [u1, u2] = document.querySelectorAll("#end .u");
@@ -329,7 +333,7 @@ function setup() {
 // Throwing at a target, on the dots' own line: a throw that lands short (left, too weak) and one that lands long
 // (right, too strong), each followed by a softer throw. Softer moves both landings left: further, then closer.
 function drawThrow(s, zero) {
-  const c = $("#throw").getContext("2d"), P = L.plot, vis = ramp(s, w("throw", 0.2), w("throw", 0.6)) * (1 - ramp(s, w("test", 0), w("test", 0.6)));
+  const c = $("#throw").getContext("2d"), P = L.plot, vis = ramp(s, w("throw", 0.2), w("throw", 0.6)) * (1 - ramp(s, w("ninety", 0), w("ninety", 0.6)));
   c.clearRect(0, 0, L.LAB.w, L.LAB.h);
   show($("#thA"), 0); show($("#thB"), 0);
   if (vis <= 0) return;
@@ -379,7 +383,7 @@ function draw(time) {
   const card = $("#card"), CARD0 = { ...L.CARD, y: L.CARD.y - 560 * (1 - win("job", 0, 1.0)) }, tg0 = $("#tag");
   L.TAGR ??= { x: L.LAB.x + strip.x(G.start[EX], 0) + 26 - 12, y: L.LAB.y + L.plot.exY - 70, w: tg0.offsetWidth + 24, h: tg0.offsetHeight };
   place(card, between(CARD0, L.TAGR, win("goal", 0.5, 1.9))); grow(card, $("#card .in"), L.CARD.w);
-  show(card, on("job", 0, 0.15) * (1 - on("dots", 1.2, 1.5))); show($("#card .in"), 1 - on("goal", 0.4, 0.8)); show($("#cardTag"), on("goal", 0.85, 1.2));
+  show(card, on("job", 0, 0.15) * (1 - on("dots", 1.2, 1.5))); show($("#card .in"), 1 - on("goal", 0.4, 0.8)); show($("#cardTag"), on("goal", 0.4, 0.8));   // the contents' exact complement, so the card is never empty
   typed($("#sentT"), ex.prompt, s, w("job", 0.2), 34, 3);
   $("#ans").style.transform = `rotateX(${90 * (1 - win("job", 2.7, 3.2))}deg)`; show($("#ans"), on("job", 2.7, 2.8));
   // its answer, as a bar that fills; the small part's fills too, and stops short
@@ -404,7 +408,7 @@ function draw(time) {
   }
   grow(lab, $("#lab .in"), L.LAB.w);
   // the lightbox steps back while the paper's claim and the count are told, and again for the share at the end
-  const back = Math.max(win("claim", 0, 1.2) * (1 - win("follow", 0, 1.0)), win("test", 0, 1.2));
+  const back = Math.max(win("claim", 0, 1.2) * (1 - win("follow", 0, 1.0)), win("ninety", 0, 1.2));
   if (s >= w("goal", 1.7)) { lab.style.transform = `scale(${1 - 0.06 * back})`; show(lab, (1 - on("end", 0, 0.6)) * (1 - 0.75 * back)); }
   lab.style.filter = back > 0 ? `brightness(${1 - 0.85 * back})` : "none";
 
@@ -453,13 +457,13 @@ function draw(time) {
   // while swap 8 is followed; forward again for the share; then it turns over to the end card.
   const st = $("#stat"), end = $("#end"), avgR = { x: L.LAB.x + 40, y: L.LAB.y + 84, w: 360, h: 92 };
   if (s < w("end")) {
-    const second = s >= w("test"), u = second ? win("test", 0, 1.2) : win("claim", 0, 1.2) * (1 - win("follow", 0, 1.0));
+    const second = s >= w("ninety"), u = second ? win("ninety", 0, 1.2) : win("claim", 0, 1.2) * (1 - win("follow", 0, 1.0));
     place(st, between(avgR, L.STAT, u)); st.style.transform = `rotateX(${-30 * (1 - u)}deg)`;
-    show(st, second ? on("test", 0, 0.15) : on("claim", 0, 0.15) * (1 - on("follow", 0.85, 1.0))); show(end, 0);
+    show(st, second ? on("ninety", 0, 0.15) : on("claim", 0, 0.15) * (1 - on("follow", 0.85, 1.0))); show(end, 0);
   } else { const u = win("end", 0, 1.6); flip(st, end, between(L.STAT, L.END, u), u); }
   grow(st, $("#stat .in"), L.STAT.w); grow(end, $("#end .in"), L.END.w);
   // the paper's claim: helped where it was made, hurt at the start
-  show($("#pClaim"), on("claim", 0.05, 0.3) * (1 - on("name", 0, 0.4)));
+  show($("#pClaim"), on("claim", 0, 0.3) * (1 - on("name", 0, 0.4)));
   for (const [id, a] of [["#cr1", 0.7], ["#cr2", 1.4]]) {
     const u = win("claim", a, a + 0.4); show($(id), u);
     $(id).style.transform = `translateX(${-50 * (1 - u)}px)`; $(`${id} .chip`).style.transform = `rotateY(${90 * (1 - u)}deg)`;
@@ -475,15 +479,15 @@ function draw(time) {
     const u = win("share", a, a + 1.0); show($(id), on("share", a - 0.3, a)); bar($(b), x, 1, u); count($(v), 0, Math.round(100 * x), u, 0, "%");
   }
   // the share: the bar fills, the other order's mark drops in; two dots the same distance from the line; the rest
-  show($("#st2"), on("test", 0.05, 0.3));
-  const fillU = win("ninety", 0.3, 1.7);
-  bar($("#fill"), SH.start_effect, 1, fillU); count($("#n90"), 0, Math.round(100 * SH.start_effect), fillU, 0, "%"); show($("#n90"), on("ninety", 0.1, 0.3));
-  const tk = win("ninety", 1.8, 2.2);
-  $("#tick").style.transform = `translateY(${-40 * (1 - tk)}px)`; show($("#tick"), tk); show($("#other"), on("ninety", 1.9, 2.3));
+  show($("#st2"), s >= w("ninety") ? 1 : 0);   // the contents ride the sheet's own fade, at the beat that gives its number
+  const fillU = win("ninety", 1.0, 2.4);   // once the sheet has arrived
+  bar($("#fill"), SH.start_effect, 1, fillU); count($("#n90"), 0, Math.round(100 * SH.start_effect), fillU, 0, "%"); show($("#n90"), on("ninety", 0.9, 1.1));
+  const tk = win("ninety", 2.5, 2.9);
+  $("#tick").style.transform = `translateY(${-40 * (1 - tk)}px)`; show($("#tick"), tk); show($("#other"), on("ninety", 2.6, 3.0));
   const sk = L.sketch, cx = sk.w / 2, d = sk.d * win("score", 0.5, 1.5);
   $("#brL").setAttribute("d", `M${cx} ${sk.by} H${cx - d} m0 -12 v24`); $("#brR").setAttribute("d", `M${cx} ${sk.by} H${cx + d} m0 -12 v24`);
   show($("#sketch"), on("score", 0.2, 0.5)); show($("#sameL"), on("score", 1.5, 1.9));
-  show($("#rest"), on("limits", 0.3, 0.8)); show($("#restL"), on("limits", 0.3, 0.8)); show($("#lim"), on("limits", 0.8, 1.2));
+  show($("#rest"), on("limits", 0.3, 0.8)); show($("#restL"), on("limits", 0.3, 0.8));
 }
 
 Timeline.film({ secs: SECS, setup, draw });

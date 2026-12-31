@@ -1,5 +1,5 @@
 {
- "written": "2026-12-31T22:00:54",
+ "written": "2026-12-31T23:19:32",
  "question": "Card E-001: do edges in GPT-2's IOI circuit lose their value when the rest of the circuit changes?",
  "paper": {
   "arxiv": "2612.35760",
@@ -1057,6 +1057,13 @@
    "kind": "result",
    "what": "E-010 closed on the fails branch: on the 80 swaps 60 or more in, C (start per-prompt effect scored at the kept circuit vs gain there) 0.26 [0.00, 0.48], A (paper) 0.04, B (mean signed effect) 0.59; first 60 swaps C 0.65, A 0.32, B 0.71. 7 late swaps inert at start (2% of gain); without them C 0.31. T-015 answered; T-016 parked.",
    "source": "results/signed_ranking.json"
+  },
+  {
+   "at": "2026-12-31T23:19",
+   "approx": false,
+   "kind": "build",
+   "what": "Video retitled and its script read against agentic-crafter's writing brain: the title states the finding (\"In a small AI model, most of what looks like connections depending on each other comes from how the score is counted.\") and stays up for its reading time; one name per thing (the score named where it first appears, flips named and defined, a connection rather than \"a part of the model\"); scope said as a sentence, not a list of fragments; three long captions split. 228.9 s; every check passes in both sizes but stillness (77% tall, 75% wide).",
+   "source": "writeup/video/index.html"
   }
  ],
  "documents": [
@@ -1064,31 +1071,31 @@
    "path": "CARD.md",
    "bytes": 30664,
    "sha256": "f7a178c0e02a68c47d896edd8676a0e5e19518060ef1b7d2e628ddb7776379e8",
-   "modified": "2026-12-31T21:59:58"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "EXPECTATIONS.md",
    "bytes": 28332,
    "sha256": "fcf13e596d13160d4e44d064a3760606db0e58e68f6954c3adc51dc2eca132f4",
-   "modified": "2026-12-31T22:00:40"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "NOTEBOOK.md",
    "bytes": 40813,
    "sha256": "e8a2b6e8cf23c92f028eb0b0adb4b15a49152fe8522c962be51b9c7d917d3d13",
-   "modified": "2026-12-31T21:59:58"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "README.md",
    "bytes": 8044,
    "sha256": "55914783ec59a7580717bf926417980f8871b054b8c8837b695e47964d20dbe8",
-   "modified": "2026-12-31T22:00:54"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "threads.md",
    "bytes": 9281,
    "sha256": "0640e1be5237a8832ac8c6d44a54fcbe5b40e4f5cd856389790aefcfa5f9b47c",
-   "modified": "2026-12-31T21:59:50"
+   "modified": "2026-12-31T22:07:29"
   }
  ],
  "source_files": [
@@ -1156,7 +1163,7 @@
    "path": "src/paths_to_107.py",
    "bytes": 2300,
    "sha256": "9e5e890c481a48cdb401e96d070cdeb8b3ffdf564d0c2bee9716e033bb993fcb",
-   "modified": "2026-12-30T10:21:24"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "src/run_card.py",
@@ -1168,7 +1175,7 @@
    "path": "src/score_test11.py",
    "bytes": 3070,
    "sha256": "63fccf0fe46d5c0833d8a0c396bf04a41076e2a866b4c3d96a73f865fa2d8819",
-   "modified": "2026-12-30T10:20:09"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "src/setup_model.py",
@@ -1180,7 +1187,7 @@
    "path": "src/signed_ranking.py",
    "bytes": 6175,
    "sha256": "0e544bb2b284a2cc20b1d7a29a4e83b9088cf360c23dab3a9499790b56811a9a",
-   "modified": "2026-12-31T21:27:51"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "src/split_all_swaps.py",
@@ -1276,9 +1283,9 @@
   },
   {
    "path": "results/events.jsonl",
-   "bytes": 26188,
-   "sha256": "809121263b99e8cdad5843d447292794d1996423a86d8716152a5f3b187f532b",
-   "modified": "2026-12-31T21:59:58"
+   "bytes": 26854,
+   "sha256": "db32fd31df8bc9cb59a49eec0c8cef71e10e71725371f6d1db547f3fb9ada316",
+   "modified": "2026-12-31T23:19:32"
   },
   {
    "path": "results/loss_or_model.json",
@@ -1294,9 +1301,9 @@
   },
   {
    "path": "results/metadata.json",
-   "bytes": 53321,
-   "sha256": "060171e432d4ca7f2267ada707a0446e2435907338d3644593a6f95f266e60af",
-   "modified": "2026-12-31T10:08:31"
+   "bytes": 55100,
+   "sha256": "202f022ac35e22fab578666350070c7e9c30db06b1a90f58c327982b47b59d99",
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "results/near_start_split_seed0.json",
@@ -1308,7 +1315,7 @@
    "path": "results/paths_to_107_seed0.json",
    "bytes": 3818,
    "sha256": "6070b98a350f71dac74a721de274194774d42f1b5f46314335e98615bb476625",
-   "modified": "2026-12-30T10:21:24"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "results/reversal_wiring_seed0.json",
@@ -1404,13 +1411,13 @@
    "path": "results/signed_ranking.json",
    "bytes": 85913,
    "sha256": "bf7e315e978feffa19c683e63432f5952f8ef6d72a9170eb52b8f29c13543dd5",
-   "modified": "2026-12-31T21:58:45"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "results/signed_ranking.log",
    "bytes": 20786,
    "sha256": "6dc4e2f9101d0b8211f723647b70d22aaad13ce2fdee25d332a9a0a6b4c5b108",
-   "modified": "2026-12-31T21:58:45"
+   "modified": "2026-12-31T22:07:29"
   },
   {
    "path": "results/split_all_swaps_seed0.json",
@@ -1506,7 +1513,7 @@
    "path": "results/test11.json",
    "bytes": 1267,
    "sha256": "727ffe590a0a516d1c964b829927e3a0a74b69832f945acdefd87f076b4cac51",
-   "modified": "2026-12-30T10:20:09"
+   "modified": "2026-12-31T22:07:29"
   }
  ]
 }
