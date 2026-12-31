@@ -59,7 +59,7 @@ $(R)/paths_to_107_seed0.json: src/paths_to_107.py $(R)/run_seed0.json $(R)/switc
 	$(PY) src/paths_to_107.py
 writeup/page/index.html: writeup/page/build.py writeup/page/template.html $(RESULTS) paper/2612.35760.txt
 	$(PY) writeup/page/build.py
-writeup/video/data.js: writeup/video/data.py $(R)/run_seed0.json $(foreach s,$(SEEDS),$(R)/run_seed$(s).json)
+writeup/video/data.js: writeup/video/data.py $(R)/loss_or_model.json $(R)/run_seed0.json $(foreach s,$(SEEDS),$(R)/run_seed$(s).json)
 	$(PY) writeup/video/data.py
 video: writeup/video/data.js
 	writeup/video/make.sh $(PATTERNBOOK) both

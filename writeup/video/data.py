@@ -5,7 +5,8 @@ the circuit's logit difference minus the full model's; the loss is the mean of |
   start, start8   the circuit every seed starts from, and the same with swap 8 applied (swap 8 tried on the start)
   s6, s7, s8      before and after swap 7 (it cut head 10.7's line to the output), and after swap 8 where it was kept
 Also: the sentence the video follows, chosen by the rule in pick_example(); where each circuit's edges sit among all of
-GPT-2 small's edges, for the pin board; and, for all three seeds, which replayable kept swaps made the starting
+GPT-2 small's edges, for the pin board, and the same edges as a graph (which node each runs from and to) for the 3D
+model; and, for all three seeds, which replayable kept swaps made the starting
 circuit worse (strict reversals).
 
 Run from the project root (about a minute on CPU): python writeup/video/data.py
@@ -69,12 +70,19 @@ def main() -> None:
     # every edge as (forward index, backward column), sorted: the pin board's order (logits are -1 in the graph, 444 in runs)
     order = sorted((e.matrix_index[0], e.matrix_index[1] % 445) for e in graph.edges.values())
     where = {e: i for i, e in enumerate(order)}
+    # the same edges as a graph, for the 3D model: node names, and each edge's ends and which input of a head it feeds
+    by = {(e.matrix_index[0], e.matrix_index[1] % 445): e for e in graph.edges.values()}
+    names = sorted({x.parent.name for x in by.values()} | {x.child.name for x in by.values()})
+    nid = {name: i for i, name in enumerate(names)}
+    qkv = {None: 0, "q": 1, "k": 2, "v": 3}
+    graph3d = {"nodes": names, "edges": [[nid[by[e].parent.name], nid[by[e].child.name], qkv[by[e].qkv]] for e in order]}
 
     flips = {}
     for s in (0, 1, 2):
         rr = json.loads((R / f"run_seed{s}.json").read_text())["replay"]["rows"]
         flips[s] = [int(bool(x["strict_reversal"])) for x in rr if x["replayable"]]
 
+    shares = json.loads((R / "loss_or_model.json").read_text())["summary"]["by_group"]["all"]
     out = {
         "gaps": gaps,
         "loss": {k: sum(map(abs, g)) / len(g) for k, g in gaps.items()},
@@ -84,7 +92,9 @@ def main() -> None:
         "example": ex,
         "sentence": {"prompt": row["prompt"], "right": choices[row["answerKey"]], "wrong": choices[1 - row["answerKey"]]},
         "pins": {"n": len(order), "s0": sorted(where[e] for e in path[0])},
+        "graph": graph3d,
         "flips": flips,
+        "shares": {"start_effect": round(shares["loss_share"], 4), "other_order": round(shares["loss_share_other_order"], 4)},
     }
     OUT.write_text("window.DATA = " + json.dumps(out) + ";\n")
     print(f"losses {[round(v, 3) for v in out['loss'].values()]} (run: start {run['start_loss']:.3f}, "

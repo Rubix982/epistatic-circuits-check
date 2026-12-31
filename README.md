@@ -48,8 +48,12 @@ happened, including the claims that had to be corrected. `threads.md` lists the 
 | `src/paths_to_107.py` | Which deletions timed by E-007 have a path into head 10.7 before swap 7 | `results/paths_to_107_seed0.json` |
 | `src/collect_metadata.py` | Versions, revisions, file fingerprints and the event log in one file | `results/metadata.json` |
 | `writeup/page/build.py` | Builds the page from the results files, checking the paper's quotes against its text | `writeup/page/index.html` |
-| `writeup/video/data.py` | The video's data: the 1,000 sentences around the full model's answer for the circuits it shows, and the sentence it follows | `writeup/video/data.js` |
-| `writeup/video/make.sh` | Films the video (`index.html`), tall and wide, with patternbook's checks, and its poster frames | `writeup/video/out/` |
+| `writeup/video/data.py` | The video's data: the 1,000 sentences around the full model's answer for the circuits it shows, the sentence it follows, and GPT-2 small's graph (which node each of the 32,491 connections runs from and to) for the 3D model | `writeup/video/data.js` |
+| `writeup/video/make.sh` | Films the video (`index.html`), tall and wide, with patternbook's checks (including its plain-story check of the narration), its poster frames, and a copy under GitHub's 10 MB upload limit for the README | `writeup/video/out/` |
+
+`writeup/video/` also holds copies of patternbook's video helpers (`timeline.js`, `strip.js`, `scene3d.js`) and of
+three.js (`three.js`, MIT, `three.LICENSE`), which `make.sh` refreshes, so the page opens on its own; and its fonts,
+with their OFL licences.
 
 `src/aes.py` is the search, `src/fast_eval.py` the scorer,
 `src/setup_model.py` the model and data as MIB sets them up. `writeup/DRAFT.md` is the first draft, written from seed

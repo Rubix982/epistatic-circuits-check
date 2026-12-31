@@ -1,5 +1,5 @@
 {
- "written": "2026-12-30T10:28:16",
+ "written": "2026-12-31T10:08:31",
  "question": "Card E-001: do edges in GPT-2's IOI circuit lose their value when the rest of the circuit changes?",
  "paper": {
   "arxiv": "2612.35760",
@@ -1021,6 +1021,20 @@
    "kind": "build",
    "what": "Two inline computations made into scripts: src/score_test11.py (Test 11 on every seed; reproduces 42%/91%/81% and 98%/95%/89%) and src/paths_to_107.py (24 of 37). The page's 'How the test changed' numbers are now read from results files; the rebuilt page is byte-identical. A Makefile replaces the README's command list and src/run_seeds.sh.",
    "source": "Makefile, src/score_test11.py, src/paths_to_107.py, writeup/page/build.py"
+  },
+  {
+   "at": "2026-12-31T09:15",
+   "approx": true,
+   "kind": "build",
+   "what": "Video retold for a newcomer after the viewer said the first cut 'assumes vast built knowledge ... no one can read this outside of mechanistics': why first, one sentence followed through, every term explained where it appears (epistasis named with its meaning), swap 8 weakens the answer on 955 and 952 of 1,000 sentences both times, the throwing-at-a-target comparison, 90% given with the 61% the other way round, the limits said. Every caption number now computed from data.js; data.py adds the two shares from results/loss_or_model.json. The narration passes patternbook's plain-story check.",
+   "source": "writeup/video/index.html, writeup/video/data.py"
+  },
+  {
+   "at": "2026-12-31T10:05",
+   "approx": true,
+   "kind": "build",
+   "what": "The model drawn in 3D from its own graph (data.py exports each connection's two ends): one connection draws itself, then the rest spread out to all 32,491 while a label counts, the 162 kept are lit, the rest switched off. Built on patternbook's new lib/scene3d.js (three.js 0.188).",
+   "source": "writeup/video/index.html, writeup/video/data.py"
   }
  ],
  "documents": [
@@ -1044,9 +1058,9 @@
   },
   {
    "path": "README.md",
-   "bytes": 7404,
-   "sha256": "8b86136e809cbf8b62b492aa33f43ee8dfb0c0f766ca07de148350e6290eb7cb",
-   "modified": "2026-12-30T10:22:19"
+   "bytes": 7869,
+   "sha256": "11faa4d24336ddaa4864c5f15a9aea413165db7231d11e09d61591f95dd2b023",
+   "modified": "2026-12-31T10:08:18"
   },
   {
    "path": "threads.md",
@@ -1234,9 +1248,9 @@
   },
   {
    "path": "results/events.jsonl",
-   "bytes": 23894,
-   "sha256": "b0926e1e7c09943095fea96499b3b7f475d11be6f8bb01687e9bd737d4eddec9",
-   "modified": "2026-12-30T10:28:15"
+   "bytes": 25034,
+   "sha256": "e4acd14b6ca1f7c7e0cdd8007fc71f82966a0a3be67e6ca00639738046414fab",
+   "modified": "2026-12-31T10:08:27"
   },
   {
    "path": "results/loss_or_model.json",
@@ -1253,8 +1267,8 @@
   {
    "path": "results/metadata.json",
    "bytes": 52137,
-   "sha256": "47797887c06570f4042fa549e806c738219845583711ff86616b5cdbb3245483",
-   "modified": "2026-12-30T10:28:11"
+   "sha256": "07c1711e4741cf7c8a1d5fba9ac8b5049fde7f9588479e789a61e8d63d0a17c9",
+   "modified": "2026-12-30T10:28:16"
   },
   {
    "path": "results/near_start_split_seed0.json",
