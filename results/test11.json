@@ -1,0 +1,65 @@
+{
+ "test": "EXPECTATIONS.md, Test 11",
+ "seeds": [
+  {
+   "seed": 0,
+   "p1": {
+    "removed_at_swap": 7,
+    "in_final": false,
+    "holds": true
+   },
+   "p2": {
+    "swaps": 22,
+    "removal_sum": 1.3281110525131226,
+    "all_negative_share": 0.4181415263957832,
+    "holds": false
+   },
+   "p3": {
+    "gain_first_25": 1.3564341068267822,
+    "removal_first_25": 1.330945372581482,
+    "removal_share": 0.9812090140486601,
+    "holds": true
+   }
+  },
+  {
+   "seed": 1,
+   "p1": {
+    "removed_at_swap": 3,
+    "in_final": false,
+    "holds": true
+   },
+   "p2": {
+    "swaps": 14,
+    "removal_sum": 1.3051252365112305,
+    "all_negative_share": 0.9096679412768364,
+    "holds": true
+   },
+   "p3": {
+    "gain_first_25": 1.39437997341156,
+    "removal_first_25": 1.3212774991989136,
+    "removal_share": 0.9475734910092044,
+    "holds": true
+   }
+  },
+  {
+   "seed": 2,
+   "p1": {
+    "removed_at_swap": null,
+    "in_final": true,
+    "holds": false
+   },
+   "p2": {
+    "swaps": 17,
+    "removal_sum": 1.2904647588729858,
+    "all_negative_share": 0.8069765527722668,
+    "holds": true
+   },
+   "p3": {
+    "gain_first_25": 1.4475651979446411,
+    "removal_first_25": 1.2864553928375244,
+    "removal_share": 0.8887029024075239,
+    "holds": true
+   }
+  }
+ ]
+}

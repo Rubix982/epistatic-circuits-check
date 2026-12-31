@@ -1,0 +1,341 @@
+<!doctype html>
+<!--
+  The writeup's video: one swap from the circuit search, judged twice. A sentence from the task, the circuit, then the
+  1,000 training sentences as dots around the full model's answer, moved by the search's own swaps (seed 0: swap 8 on
+  the starting circuit, swaps 1-7, swap 8 where the search kept it). Every number and every dot's position is in
+  data.js, made by prompts.py and pins.py from the run's results; nothing on screen is typed in by hand except the
+  counts for all three runs and the E-009 shares, which are the page's (results/loss_or_model.json).
+  To preview: open this file in Chrome. Space pauses, arrow keys step, ?t=12 opens at 12 s. ?w=1600&h=1000 is the wide
+  layout (for the README); the default is tall, 1080 x 1350, for a phone's feed. make.sh films both.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The swap that hurt, then helped</title>
+<style>
+  @font-face { font-family: Sora; src: url(fonts/Sora.ttf); font-weight: 100 800; }
+  @font-face { font-family: Figtree; src: url(fonts/Figtree.ttf); font-weight: 300 900; }
+  @font-face { font-family: "Martian Mono"; src: url(fonts/MartianMono.ttf); font-weight: 100 800; font-stretch: 75% 112.5%; }
+  :root { --ground: #080a0e; --sheet: #0c0e13; --rule: #1b2030; --ink: #e3e6ee; --ink2: #aab1c2; --hi: #f2f4f8;
+          --short: #338ced; --past: #e76624; --lit: #00a888; --mono: "Martian Mono", ui-monospace, monospace; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Figtree, system-ui, sans-serif; }
+  #stage { position: absolute; left: 0; top: 230px; width: 1080px; height: 1120px; overflow: hidden; perspective: 2400px; }
+  #bar { position: absolute; left: 0; right: 0; top: 0; height: 230px; box-sizing: border-box; padding: 0 60px; display: flex; align-items: center;
+         background: #11151e; border-bottom: 1px solid var(--rule); font-size: 54px; line-height: 1.18; font-weight: 500; color: var(--hi); }
+  #caption { text-wrap: balance; }
+  #title { position: absolute; left: 70px; top: 330px; width: 940px; font: 600 118px/1.04 Sora, sans-serif; letter-spacing: -.025em; color: var(--hi); }
+  .sheet { position: absolute; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; box-sizing: border-box; }
+  .in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .lab { font-size: 40px; color: var(--ink2); }
+  .num { font-family: var(--mono); color: var(--hi); }
+
+  #card .in { width: 980px; height: 420px; padding: 40px 44px; box-sizing: border-box; }
+  #sent { font-size: 52px; line-height: 1.28; font-weight: 500; color: var(--hi); }
+  #ans { display: inline-block; padding: 0 14px; border-radius: 10px; background: #1d2433; color: var(--hi); transform-origin: 50% 100%; min-width: 2.2em; }
+  .row { position: absolute; left: 44px; display: flex; align-items: center; gap: 24px; }
+  .row .lab { width: 220px; }
+  .row .num { font-size: 52px; }
+  .bar { position: relative; width: 430px; height: 30px; border-radius: 6px; background: #161b26; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+  #b1 { background: var(--hi); } #b2 { background: var(--lit); }
+  #r1 { top: 258px; } #r2 { top: 330px; }
+
+  #board .in { width: 980px; height: 600px; }
+  #board .lab { position: absolute; left: 30px; top: 26px; }
+  #pins { position: absolute; left: 30px; top: 100px; }
+
+  #lab { background: radial-gradient(ellipse at 50% 55%, #10151f 0%, #0a0d12 70%); }
+  #lab .in { width: 1020px; height: 1000px; }
+  #dots { position: absolute; left: 0; top: 0; }
+  #avgl { position: absolute; left: 40px; top: 34px; }
+  #avg { position: absolute; left: 40px; top: 84px; font-size: 92px; line-height: 1; }
+  #which { position: absolute; right: 40px; top: 34px; text-align: right; color: var(--ink); transform-origin: 50% 50%; }
+  .viz { position: absolute; right: 40px; top: 96px; display: flex; align-items: center; gap: 18px; }
+  #count { position: absolute; right: 40px; top: 100px; text-align: right; }
+  .side { position: absolute; top: 210px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .side i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+  .side .num { font-size: 44px; }
+  #sideL { justify-content: flex-end; } #sideL i { background: var(--short); } #sideR i { background: var(--past); }
+  #linel { position: absolute; top: 856px; white-space: nowrap; }
+  #cardTag { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); white-space: nowrap; color: var(--hi); }
+  #tag { position: absolute; white-space: nowrap; color: var(--hi); background: rgba(8,10,14,.82); padding: 2px 12px; border-radius: 8px; }
+
+  #stat .in { width: 980px; height: 820px; padding: 50px 50px; box-sizing: border-box; }
+  .big { font: 400 120px/1 var(--mono); color: var(--hi); }
+  .big small { font-size: 60px; color: var(--ink2); }
+  #squares { margin: 36px 0 28px; }
+  #st1 .lab, #st2 .lab { margin-top: 18px; line-height: 1.24; font-size: 48px; }
+  #st2 { position: absolute; left: 50px; top: 50px; width: 880px; }
+  #barbox { position: relative; height: 64px; margin: 48px 0 0; }
+  #track, #fill { position: absolute; left: 0; top: 0; height: 64px; border-radius: 8px; }
+  #track { width: 100%; background: #1d2433; } #fill { background: var(--lit); }
+  #tick { position: absolute; top: -14px; width: 4px; height: 92px; background: var(--hi); left: 61%; }
+  .sheet.face { backface-visibility: hidden; }
+  #other { position: relative; }
+  #end .in { width: 980px; height: 900px; padding: 64px 56px; box-sizing: border-box; }
+  #end h1 { font: 600 92px/1.05 Sora, sans-serif; letter-spacing: -.02em; margin: 0 0 30px; color: var(--hi); }
+  #end p { margin: 0 0 40px; font-size: 48px; line-height: 1.3; color: var(--ink2); }
+  #end .k { font-size: 40px; color: var(--ink2); margin-top: 34px; }
+  #end .u { font-size: 46px; line-height: 1.25; color: #9cc8ff; word-break: break-word; }
+
+  /* Wide, 1600 x 1000, for the README: the words along the bottom, everything a little smaller. */
+  .wide, .wide body { width: 1600px; height: 1000px; }
+  .wide #stage { top: 0; width: 1600px; height: 860px; }
+  .wide #bar { top: 860px; height: 140px; font-size: 44px; border-bottom: 0; border-top: 1px solid var(--rule); }
+  .wide #title { left: 160px; top: 300px; width: 1280px; font-size: 112px; }
+  .wide #card .in { width: 1360px; height: 310px; padding: 34px 44px; }
+  .wide #sent { font-size: 48px; }
+  .wide #r1 { top: 176px; } .wide #r2 { top: 238px; } .wide .row .num { font-size: 46px; } .wide .bar { width: 640px; }
+  .wide #board .in { width: 1360px; height: 470px; }
+  .wide #lab .in { width: 1480px; height: 812px; }
+  .wide #avg { font-size: 84px; }
+  .wide .side { top: 180px; }
+  .wide #linel { top: 712px; }
+  .wide #stat .in { width: 1240px; height: 720px; }
+  .wide #st2 { width: 1140px; }
+  .wide #end .in { width: 1240px; height: 780px; padding: 50px 56px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">The swap that hurt, then helped</div>
+  <div class="sheet" id="card"><div class="in">
+    <div id="sent"></div>
+    <div class="row" id="r1"><span class="lab">full model</span><span class="bar"><i id="b1"></i></span><span class="num" id="v1"></span></div>
+    <div class="row" id="r2"><span class="lab">the circuit</span><span class="bar"><i id="b2"></i></span><span class="num" id="v2"></span></div>
+  </div><div class="lab" id="cardTag"></div></div>
+  <div class="sheet face" id="board"><div class="in">
+    <div class="lab" id="boardl"></div>
+    <canvas id="pins"></canvas>
+  </div></div>
+  <div class="sheet face" id="lab"><div class="in">
+    <canvas id="dots"></canvas>
+    <div class="lab" id="avgl">average distance</div>
+    <div class="num" id="avg"></div>
+    <div class="lab" id="which"></div>
+    <div class="lab" id="count"></div>
+    <div class="viz" id="swapv"><svg width="150" height="60" viewBox="0 0 150 60"><circle id="pinOut" cx="30" cy="30" r="17"/><path d="M62 30 h26 m-8 -8 l8 8 l-8 8" stroke="#aab1c2" stroke-width="3" fill="none"/><circle id="pinIn" cx="120" cy="30" r="17"/></svg><span class="lab">one out, one in</span></div>
+    <div class="viz" id="cutv"><span class="lab num">10.7</span><svg width="220" height="60" viewBox="0 0 220 60"><path id="cutA" stroke-width="5" stroke-linecap="round" fill="none"/><path id="cutB" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span class="lab">output</span></div>
+    <div class="side lab" id="sideL"><span>short of it</span><span class="num" id="pL"></span><i></i></div>
+    <div class="side lab" id="sideR"><i></i><span class="num" id="pR"></span><span>past it</span></div>
+    <div class="lab" id="linel">full model's answer</div>
+    <div class="lab" id="tag"></div>
+  </div></div>
+  <div class="sheet face" id="stat"><div class="in">
+    <div id="st1">
+      <div class="big"><span id="n81">0</span> <small>of 197</small></div>
+      <div class="lab">kept swaps that make the starting circuit worse, over three runs (41%)</div>
+      <canvas id="squares"></canvas>
+      <div class="lab">the paper: 14% (24 of 167), in Qwen</div>
+    </div>
+    <div id="st2">
+      <div class="big" id="n90">0%</div>
+      <div class="lab">of the change over all 81 flips, with each swap's effect held fixed</div>
+      <div id="barbox"><div id="track"></div><div id="fill"></div><div id="tick"></div></div>
+      <div class="lab" id="other">61% if measured the other way round</div>
+    </div>
+  </div></div>
+  <div class="sheet face" id="end"><div class="in">
+    <h1>The swap that hurt, then helped</h1>
+    <p>GPT-2 small, the name task, circuits of 162 connections, three search runs.</p>
+    <div class="k">The writeup</div><div class="u">rubix982.github.io/open-concept-lab/<br>demos/epistatic-circuits-check</div>
+    <div class="k">Data and code</div><div class="u">github.com/Rubix982/<br>epistatic-circuits-check</div>
+  </div></div>
+</div>
+<div id="bar"><span id="caption"></span></div>
+<script src="timeline.js"></script>
+<script src="strip.js"></script>
+<script src="data.js"></script>
+<script>
+const { ramp, glide, lerp, between, place, show, captions, seeded, count, bar, flip, hinge, tally, typed, link, $ } = Timeline;
+const q = new URLSearchParams(location.search), WIDE = +q.get("w") === 1600;
+document.documentElement.classList.toggle("wide", WIDE);
+const D = window.DATA, N = 1000, EX = D.example, ex = D.sentence;
+const OPEN = 2.7;   // the title alone, before the story starts
+
+// The story as beats: each lasts as long as its caption needs or its moves take (`moves`, seconds from the beat's
+// start), so no time is typed in. Every scene below is written against its beat: w("swap8", 1.4) is 1.4 s into it.
+const B = Timeline.beats([
+  { id: "ask", lead: 0, moves: 2.6, say: `GPT-2 small should finish this sentence with ${ex.right}, not ${ex.wrong}.` },
+  { id: "answer", moves: 1.8, say: `Its answer: how much more it favours ${ex.right}. Here, ${(D.full[EX]).toFixed(2)}.` },
+  { id: "circuit", moves: 4.6, say: `A circuit keeps ${D.budget} of the model's ${D.edges_total.toLocaleString("en-US")} connections and switches off the rest.` },
+  { id: "dots", moves: 3.8, say: "Each dot is one of 1,000 sentences. The line is the full model's answer." },
+  { id: "distance", moves: 2.0, say: "A search swaps connections to shrink the average distance to the line." },
+  { id: "shares", moves: 1.0, say: "At the start, 91% of dots fall short of it." },
+  { id: "swap8", moves: 5.4, say: "We tried the search's swap 8 here. It lowers the answers: 887 dots move away." },
+  { id: "swap7", moves: 5.8, say: "The search kept it right after swap 7 cut head 10.7's line to the output. That head pushes answers down." },
+  { id: "past", say: "Now 56% of dots sit past the line." },
+  { id: "swap8b", moves: 4.7, say: "And swap 8 pulls those back: 538 closer, 462 further. The average drops." },
+  { id: "verdict", say: "Same swap, opposite verdict. The paper's name for this is epistasis." },
+  { id: "tally", moves: 3.8, say: "Over three runs, 81 of 197 kept swaps flip like this. The paper found 14%, in another model." },
+  { id: "share", moves: 5.0, say: "Hold each swap's effect fixed and move only the circuit: that alone reproduces 90% of the change." },
+  { id: "scoring", say: "So most of the flipping comes from the scoring, not the circuit." },
+  { id: "end", moves: 6.5, say: "The full check, with its data and code:" },
+]);
+const w = B.when, SECS = OPEN + B.end;
+// The video's picture, for the card and the post (render.mjs --stills poster): swap 8 where it was kept, with its trails.
+window.__poster = OPEN + w("swap8b", 3.6);
+
+// Where things rest, in the stage's pixels.
+const L = WIDE ? {
+  CARD: { x: 120, y: 30, w: 1360, h: 310 }, BOARD: { x: 120, y: 362, w: 1360, h: 470 },
+  LAB: { x: 60, y: 24, w: 1480, h: 812 }, STAT: { x: 180, y: 70, w: 1240, h: 720 }, END: { x: 180, y: 40, w: 1240, h: 780 },
+  grid: { w: 1300, h: 330 }, plot: { x0: 60, x1: 1420, y0: 260, y1: 640, line0: 238, line1: 700, exY: 330 }, sq: 30, sqCols: 36,
+} : {
+  CARD: { x: 50, y: 40, w: 980, h: 420 }, BOARD: { x: 50, y: 492, w: 980, h: 600 },
+  LAB: { x: 30, y: 30, w: 1020, h: 1000 }, STAT: { x: 50, y: 90, w: 980, h: 820 }, END: { x: 50, y: 60, w: 980, h: 900 },
+  grid: { w: 920, h: 470 }, plot: { x0: 40, x1: 980, y0: 330, y1: 800, line0: 290, line1: 836, exY: 420 }, sq: 34, sqCols: 25,
+};
+const BMAX = 1.1 * D.full[EX];   // the answer bars' full length
+// [from, to, the circuits moved between]: swap 8 on the start, back, swaps 1-6, swap 7, swap 8 where it was kept
+const MOVES = [[w("swap8", 1.4), w("swap8", 3.2), "start", "start8"], [w("swap7", 0.2), w("swap7", 1.0), "start8", "start"],
+  [w("swap7", 1.2), w("swap7", 2.4), "start", "s6"], [w("swap7", 3.2), w("swap7", 5.2), "s6", "s7"], [w("swap8b", 0.8), w("swap8b", 2.6), "s7", "s8"]];
+const WHICH = [[0, "starting circuit"], [w("swap8", 1.4), "start + swap 8"], [w("swap7", 0.2), "starting circuit"],
+  [w("swap7", 1.2), "after swap 6"], [w("swap7", 3.2), "after swap 7"], [w("swap8b", 0.8), "after swap 8"]];
+const TRAILS = [[w("swap8", 1.4), w("swap7", -0.3), "start"], [w("swap8b", 0.8), w("tally", -0.3), "s7"]];   // [from, until, where the trail starts]
+// The strip of 1,000 sentences (patternbook's video/lib/strip.js), and when each thing happens to it, from the beats.
+let strip;
+const STRIP = { arrive: [w("dots", 1.7), 1.3], line: [w("dots", 1.4), w("dots", 2.0)],
+  distance: [w("distance", 0.4), w("distance", 1.6), w("shares", -0.8), w("shares")],
+  moves: MOVES, trails: TRAILS, zoom: [w("swap8"), w("swap8", 1.2), 1.5], ring: [w("dots", 3.1), w("dots", 3.7)] };
+let C0 = 0, C7 = 0;
+const FLIPS = [...D.flips[0], ...D.flips[1], ...D.flips[2]];
+
+function setup() {
+  $("#sent").innerHTML = '<span id="sentT"></span> <span id="ans"></span>';
+  $("#ans").textContent = ex.right;
+  $("#boardl").textContent = `${D.edges_total.toLocaleString("en-US")} connections, ${D.budget} kept`;
+  $("#tag").textContent = $("#cardTag").textContent = `${ex.wrong} and ${ex.right}`;
+  const [u1, u2] = document.querySelectorAll("#end .u");
+  link(u1, "rubix982.github.io/open-concept-lab/demos/epistatic-circuits-check"); link(u2, "github.com/Rubix982/epistatic-circuits-check");
+  // canvases at the size they rest at
+  const pins = $("#pins"); pins.width = L.grid.w; pins.height = L.grid.h;
+  const dots = $("#dots"); dots.width = L.LAB.w; dots.height = L.LAB.h;
+  strip = Strip.create(dots, { states: D.gaps, plot: L.plot, follow: EX, followY: L.plot.exY });
+  C0 = strip.closer("start", "start8"); C7 = strip.closer("s7", "s8");
+  const sq = $("#squares"), rows = Math.ceil(FLIPS.length / L.sqCols); sq.width = L.sqCols * L.sq; sq.height = rows * L.sq;
+  // The pin board: every connection in the graph's order, one pin each. Each one not in the circuit switches off at its
+  // own moment.
+  const n = D.pins.n, cols = Math.ceil(Math.sqrt(n * L.grid.w / L.grid.h)), p = L.grid.w / cols, rr = seeded(11);
+  L.pinXY = Array.from({ length: n }, (_, k) => [(k % cols + 0.5) * p, (Math.floor(k / cols) + 0.5) * p]);
+  L.pinRow = (k) => Math.floor(k / cols); L.pinRows = Math.ceil(n / cols);
+  const kept = new Set(D.pins.s0);
+  L.off = Float32Array.from({ length: n }, (_, k) => kept.has(k) ? Infinity : w("circuit", 2.8) + 1.3 * rr());
+}
+
+function drawPins(s) {
+  const c = $("#pins").getContext("2d"), upto = ramp(s, w("circuit", 1.0), w("circuit", 2.2)) * L.pinRows;
+  c.clearRect(0, 0, L.grid.w, L.grid.h);
+  // all of them light, row by row, as a lightbox's tube warms up: the whole model
+  const onC = "#5f8a90", offC = "#232a37";
+  for (let k = 0; k < D.pins.n; k++) {
+    if (L.pinRow(k) > upto) break;
+    const [x, y] = L.pinXY[k], u = ramp(s, L.off[k], L.off[k] + 0.25);
+    if (u < 1) { c.fillStyle = onC; c.fillRect(x - 1.1, y - 1.1, 2.2, 2.2); }
+    if (u > 0) { c.globalAlpha = u; c.fillStyle = offC; c.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); c.globalAlpha = 1; }
+  }
+  // the 162 that stay on brighten as the rest go out
+  const lit = ramp(s, w("circuit", 2.8), w("circuit", 3.6));
+  if (lit <= 0) return;
+  for (const k of D.pins.s0) {
+    const [x, y] = L.pinXY[k];
+    c.fillStyle = `rgba(0,168,136,${0.3 * lit})`; c.beginPath(); c.arc(x, y, 4 + 4 * lit, 0, 7); c.fill();
+    c.fillStyle = "#3fd9b8"; c.beginPath(); c.arc(x, y, 2 + 1.5 * lit, 0, 7); c.fill();
+  }
+}
+
+const grow = (sheet, inner, restW) => { inner.style.transform = `scale(${parseFloat(sheet.style.width) / restW})`; };
+const pct = (x) => Math.round(100 * x) + "%";
+
+function draw(time) {
+  const lift = glide(time, OPEN - 0.8, OPEN + 0.5), s = Math.max(0, time - OPEN);
+  const win = (id, a, b) => glide(s, w(id, a), w(id, b)), on = (id, a, b) => ramp(s, w(id, a), w(id, b));
+  // the title tips back as it lifts off, like a sheet taken off the lightbox
+  $("#title").style.transformOrigin = "50% 100%";
+  $("#title").style.transform = `translateY(${-560 * lift}px) rotateX(${45 * lift}deg)`; show($("#title"), 1 - ramp(time, OPEN - 0.3, OPEN + 0.2));
+  $("#bar").style.transform = `translateY(${(WIDE ? 140 : -230) * (1 - lift)}px)`;
+  captions($("#caption"), B.says, s);
+
+  // The sentence card rises as the title lifts and the sentence is typed onto it; the answer drops into the blank.
+  // Later it shrinks, carrying the sentence's label, onto the spot where that label sits beside its dot.
+  const card = $("#card"), CARD0 = { ...L.CARD, y: L.CARD.y + (WIDE ? 900 : 1200) * (1 - lift) }, tg0 = $("#tag");
+  L.TAGR ??= { x: L.LAB.x + strip.x(D.gaps.start[EX], 0) + 26 - 12, y: L.LAB.y + L.plot.exY - 70, w: tg0.offsetWidth + 24, h: tg0.offsetHeight };
+  place(card, between(CARD0, L.TAGR, win("dots", 0.5, 1.9))); grow(card, $("#card .in"), L.CARD.w);
+  show(card, 1 - on("dots", 3.4, 3.7)); show($("#card .in"), 1 - on("dots", 0.4, 0.8)); show($("#cardTag"), on("dots", 0.85, 1.2));
+  typed($("#sentT"), ex.prompt, time - OPEN, -0.5, 34, 3);
+  $("#ans").style.transform = `rotateX(${90 * (1 - win("ask", 1.9, 2.4))}deg)`; show($("#ans"), on("ask", 1.9, 2.0));
+  // its answer, as a bar that fills while the number counts; the circuit's drains as the connections switch off
+  show($("#r1"), on("answer", 0, 0.3)); bar($("#b1"), D.full[EX], BMAX, win("answer", 0.4, 1.6)); count($("#v1"), 0, D.full[EX], win("answer", 0.4, 1.6), 2);
+  const vc = D.full[EX] + D.gaps.start[EX], drain = win("circuit", 2.9, 4.3);
+  show($("#r2"), on("circuit", 2.5, 2.8)); bar($("#b2"), lerp(D.full[EX], vc, drain), BMAX, 1); count($("#v2"), D.full[EX], vc, drain, 2);
+
+  // The pin board swings up out of the card like a lid, then turns over: on its back is the lightbox.
+  const board = $("#board"), lab = $("#lab"), turn = win("dots", 0, 1.7);
+  if (s < w("dots")) {
+    place(board, L.BOARD); hinge(board, win("circuit", 0, 1.2), { edge: "top", from: 85 });
+    show(board, on("circuit", 0, 0.2)); show(lab, 0);
+  } else if (s < w("dots", 1.7)) flip(board, lab, between(L.BOARD, L.LAB, turn), turn);
+  else { show(board, 0); place(lab, L.LAB); }
+  show($("#boardl"), on("circuit", 1.2, 1.6));
+  if (s > w("circuit", -0.1) && s < w("dots", 0.9)) drawPins(s);
+  grow(lab, $("#lab .in"), L.LAB.w);
+  // later the lightbox steps back as the tally comes forward
+  const back = win("tally", 0, 1.2);
+  if (s >= w("dots", 1.7)) { lab.style.transform = `scale(${1 - 0.06 * back})`; show(lab, 1 - on("tally", 0.4, 1.2)); }
+  lab.style.filter = back > 0 ? `brightness(${1 - 0.7 * back})` : "none";
+
+  const pos = s > w("dots", 0.7) && s < w("tally", 1.3) ? strip.draw(s, STRIP) : strip.positions(s, MOVES);
+  let avg = 0, past = 0; for (let i = 0; i < N; i++) { avg += Math.abs(pos[i]); past += pos[i] > 0; }
+  // the average adds up while the distances are drawn out
+  $("#avg").textContent = (avg / N * win("distance", 0.4, 1.6)).toFixed(3);
+  show($("#avgl"), on("distance", 0.3, 0.6)); show($("#avg"), on("distance", 0.4, 0.6));
+  // which circuit: a flap that turns over each time it changes
+  const wh = WHICH.findLast(([a]) => s >= a), wf = wh[0] ? glide(s, wh[0], wh[0] + 0.4) : 1;
+  $("#which").textContent = wh[1]; $("#which").style.transform = `rotateX(${90 * (1 - wf)}deg)`;
+  show($("#which"), on("distance", 0.4, 0.8));
+  // the side shares slide out from the line
+  $("#pL").textContent = pct(1 - past / N); $("#pR").textContent = pct(past / N);
+  const zero = strip.x(0, s, STRIP), so = win("shares", 0.2, 0.8);
+  $("#sideL").style.right = (L.LAB.w - zero + 22) + "px"; $("#sideR").style.left = (zero + 22) + "px";
+  $("#sideL").style.transform = `translateX(${60 * (1 - so)}px)`; $("#sideR").style.transform = `translateX(${-60 * (1 - so)}px)`;
+  show($("#sideL"), so); show($("#sideR"), so);
+  $("#linel").style.left = zero + "px"; $("#linel").style.transform = "translateX(-50%)"; show($("#linel"), on("dots", 1.9, 2.3));
+  // the swaps themselves: one connection out and one in (swap 8), a line cut (swap 7)
+  show($("#swapv"), Math.max(on("swap8", 0.9, 1.1) * (1 - on("swap8", 3.1, 3.4)), on("swap8b", 0, 0.2) * (1 - on("swap8b", 2.4, 2.7))));
+  const first = s < w("swap7"), outU = first ? win("swap8", 1.1, 1.5) : win("swap8b", 0.3, 0.7), inU = first ? win("swap8", 1.4, 1.8) : win("swap8b", 0.6, 1.0);
+  for (const [id, u] of [["#pinOut", 1 - outU], ["#pinIn", inU]]) {
+    const e = $(id); e.setAttribute("fill", "#3fd9b8"); e.setAttribute("fill-opacity", u); e.setAttribute("stroke", "#3fd9b8"); e.setAttribute("stroke-width", 3);
+    e.setAttribute("r", 13 + 4 * u);
+  }
+  show($("#cutv"), on("swap7", 2.4, 2.6) * (1 - on("past", 0.2, 0.5)));
+  const gap = 70 * win("swap7", 2.8, 3.2), col = gap > 1 ? "#5a6276" : "#3fd9b8";
+  $("#cutA").setAttribute("d", `M10 30 H${110 - gap / 2}`); $("#cutB").setAttribute("d", `M${110 + gap / 2} 30 H210`);
+  $("#cutA").setAttribute("stroke", col); $("#cutB").setAttribute("stroke", col);
+  const k1 = on("swap8", 3.4, 3.7) * (1 - on("swap7", -0.3, 0)), k2 = on("swap8b", 2.7, 3.0) * (1 - on("tally", -0.3, 0.1));
+  $("#count").textContent = k2 > 0 ? `${C7} closer, ${N - C7} further` : `${N - C0} further, ${C0} closer`;
+  show($("#count"), Math.max(k1, k2));
+  // the example's label follows its dot
+  const tg = $("#tag"); tg.style.left = (strip.x(pos[EX], s, STRIP) + 26) + "px"; tg.style.top = (L.plot.exY - 70) + "px";
+  show(tg, on("dots", 3.4, 3.7));
+
+  // The tally comes forward out of the average; then the share that is the scoring; then it turns over to the end card.
+  const st = $("#stat"), end = $("#end"), avgR = { x: L.LAB.x + 40, y: L.LAB.y + 84, w: 360, h: 92 };
+  if (s < w("end")) {
+    const u = win("tally", 0, 1.2);
+    place(st, between(avgR, L.STAT, u)); st.style.transform = `rotateX(${-30 * (1 - u)}deg)`;
+    show(st, on("tally", 0, 0.15)); show(end, 0);
+  } else { const u = win("end", 0, 1.6); flip(st, end, between(L.STAT, L.END, u), u); }
+  grow(st, $("#stat .in"), L.STAT.w); grow(end, $("#end .in"), L.END.w);
+  show($("#st1"), on("tally", 0.1, 0.3) * (1 - on("share", 0, 0.4)));
+  show($("#st2"), on("share", 0.1, 0.5));
+  if (s > w("tally", -0.1) && s < w("share", 0.5)) $("#n81").textContent = tally($("#squares"), FLIPS, s, w("tally", 1.0), { size: L.sq, cols: L.sqCols });
+  const fillU = win("share", 0.6, 2.0);
+  bar($("#fill"), 90.3, 100, fillU); count($("#n90"), 0, 90, fillU, 0, "%");
+  const tk = win("share", 2.1, 2.5);
+  $("#tick").style.transform = `translateY(${-40 * (1 - tk)}px)`; show($("#tick"), tk); show($("#other"), on("share", 2.2, 2.5));
+}
+
+Timeline.film({ secs: SECS, setup, draw });
+</script>
+</body>
+</html>

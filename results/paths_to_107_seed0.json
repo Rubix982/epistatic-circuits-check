@@ -1,0 +1,359 @@
+{
+ "summary": {
+  "edges": 37,
+  "with_path": 24,
+  "head_10_7_outgoing_in_S6": [
+   [
+    138,
+    406
+   ],
+   [
+    138,
+    413
+   ],
+   [
+    138,
+    417
+   ],
+   [
+    138,
+    444
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "k": 8,
+   "edge": [
+    2,
+    231
+   ],
+   "feeds": 88,
+   "path_to_10_7": true
+  },
+  {
+   "k": 11,
+   "edge": [
+    115,
+    377
+   ],
+   "feeds": 138,
+   "path_to_10_7": true
+  },
+  {
+   "k": 11,
+   "edge": [
+    111,
+    413
+   ],
+   "feeds": 150,
+   "path_to_10_7": false
+  },
+  {
+   "k": 13,
+   "edge": [
+    39,
+    194
+   ],
+   "feeds": 75,
+   "path_to_10_7": true
+  },
+  {
+   "k": 14,
+   "edge": [
+    52,
+    194
+   ],
+   "feeds": 75,
+   "path_to_10_7": true
+  },
+  {
+   "k": 17,
+   "edge": [
+    124,
+    370
+   ],
+   "feeds": 131,
+   "path_to_10_7": false
+  },
+  {
+   "k": 17,
+   "edge": [
+    111,
+    371
+   ],
+   "feeds": 132,
+   "path_to_10_7": false
+  },
+  {
+   "k": 19,
+   "edge": [
+    132,
+    444
+   ],
+   "feeds": "L",
+   "path_to_10_7": false
+  },
+  {
+   "k": 21,
+   "edge": [
+    95,
+    413
+   ],
+   "feeds": 150,
+   "path_to_10_7": false
+  },
+  {
+   "k": 21,
+   "edge": [
+    40,
+    147
+   ],
+   "feeds": 52,
+   "path_to_10_7": true
+  },
+  {
+   "k": 22,
+   "edge": [
+    13,
+    401
+   ],
+   "feeds": 138,
+   "path_to_10_7": true
+  },
+  {
+   "k": 23,
+   "edge": [
+    88,
+    260
+   ],
+   "feeds": 93,
+   "path_to_10_7": true
+  },
+  {
+   "k": 24,
+   "edge": [
+    101,
+    306
+   ],
+   "feeds": 115,
+   "path_to_10_7": true
+  },
+  {
+   "k": 24,
+   "edge": [
+    115,
+    409
+   ],
+   "feeds": 146,
+   "path_to_10_7": false
+  },
+  {
+   "k": 27,
+   "edge": [
+    39,
+    184
+   ],
+   "feeds": 65,
+   "path_to_10_7": true
+  },
+  {
+   "k": 28,
+   "edge": [
+    95,
+    342
+   ],
+   "feeds": 127,
+   "path_to_10_7": true
+  },
+  {
+   "k": 34,
+   "edge": [
+    93,
+    326
+   ],
+   "feeds": 111,
+   "path_to_10_7": true
+  },
+  {
+   "k": 36,
+   "edge": [
+    78,
+    330
+   ],
+   "feeds": 115,
+   "path_to_10_7": true
+  },
+  {
+   "k": 36,
+   "edge": [
+    95,
+    444
+   ],
+   "feeds": "L",
+   "path_to_10_7": false
+  },
+  {
+   "k": 38,
+   "edge": [
+    40,
+    286
+   ],
+   "feeds": 95,
+   "path_to_10_7": true
+  },
+  {
+   "k": 47,
+   "edge": [
+    95,
+    306
+   ],
+   "feeds": 115,
+   "path_to_10_7": true
+  },
+  {
+   "k": 47,
+   "edge": [
+    71,
+    286
+   ],
+   "feeds": 95,
+   "path_to_10_7": true
+  },
+  {
+   "k": 53,
+   "edge": [
+    101,
+    371
+   ],
+   "feeds": 132,
+   "path_to_10_7": false
+  },
+  {
+   "k": 54,
+   "edge": [
+    52,
+    194
+   ],
+   "feeds": 75,
+   "path_to_10_7": true
+  },
+  {
+   "k": 58,
+   "edge": [
+    95,
+    409
+   ],
+   "feeds": 146,
+   "path_to_10_7": false
+  },
+  {
+   "k": 81,
+   "edge": [
+    101,
+    409
+   ],
+   "feeds": 146,
+   "path_to_10_7": false
+  },
+  {
+   "k": 83,
+   "edge": [
+    95,
+    370
+   ],
+   "feeds": 131,
+   "path_to_10_7": false
+  },
+  {
+   "k": 86,
+   "edge": [
+    13,
+    147
+   ],
+   "feeds": 52,
+   "path_to_10_7": true
+  },
+  {
+   "k": 102,
+   "edge": [
+    111,
+    409
+   ],
+   "feeds": 146,
+   "path_to_10_7": false
+  },
+  {
+   "k": 114,
+   "edge": [
+    40,
+    292
+   ],
+   "feeds": 101,
+   "path_to_10_7": true
+  },
+  {
+   "k": 127,
+   "edge": [
+    2,
+    111
+   ],
+   "feeds": 40,
+   "path_to_10_7": true
+  },
+  {
+   "k": 128,
+   "edge": [
+    115,
+    371
+   ],
+   "feeds": 132,
+   "path_to_10_7": false
+  },
+  {
+   "k": 133,
+   "edge": [
+    26,
+    111
+   ],
+   "feeds": 40,
+   "path_to_10_7": true
+  },
+  {
+   "k": 136,
+   "edge": [
+    40,
+    231
+   ],
+   "feeds": 88,
+   "path_to_10_7": true
+  },
+  {
+   "k": 152,
+   "edge": [
+    39,
+    231
+   ],
+   "feeds": 88,
+   "path_to_10_7": true
+  },
+  {
+   "k": 163,
+   "edge": [
+    39,
+    194
+   ],
+   "feeds": 75,
+   "path_to_10_7": true
+  },
+  {
+   "k": 227,
+   "edge": [
+    52,
+    184
+   ],
+   "feeds": 65,
+   "path_to_10_7": true
+  }
+ ]
+}

@@ -44,10 +44,14 @@ happened, including the claims that had to be corrected. `threads.md` lists the 
 | `src/switch_off.py` | When each reversed deletion stopped costing, along seed 0's path (E-007) | `results/switch_off_seed0.json` |
 | `src/edge_along_path.py` | The value of head 10.7's two lines along each seed's path (E-008) | `results/edge_along_path.json` |
 | `src/loss_or_model.py` | Splits each reversal into the part the loss explains and the rest (E-009) | `results/loss_or_model.json` |
+| `src/score_test11.py` | Scores Test 11's three predictions on every seed | `results/test11.json` |
+| `src/paths_to_107.py` | Which deletions timed by E-007 have a path into head 10.7 before swap 7 | `results/paths_to_107_seed0.json` |
 | `src/collect_metadata.py` | Versions, revisions, file fingerprints and the event log in one file | `results/metadata.json` |
 | `writeup/page/build.py` | Builds the page from the results files, checking the paper's quotes against its text | `writeup/page/index.html` |
+| `writeup/video/data.py` | The video's data: the 1,000 sentences around the full model's answer for the circuits it shows, and the sentence it follows | `writeup/video/data.js` |
+| `writeup/video/make.sh` | Films the video (`index.html`), tall and wide, with patternbook's checks, and its poster frames | `writeup/video/out/` |
 
-`src/run_seeds.sh` runs seeds 1 and 2 with their analyses. `src/aes.py` is the search, `src/fast_eval.py` the scorer,
+`src/aes.py` is the search, `src/fast_eval.py` the scorer,
 `src/setup_model.py` the model and data as MIB sets them up. `writeup/DRAFT.md` is the first draft, written from seed
 0 alone, before the later cards changed the story.
 
@@ -67,17 +71,22 @@ git -C vendor/MIB-circuit-track submodule update --init      # EAP-IG at 7af394a
 git -C vendor/MIB-circuit-track/EAP-IG apply ../../../patches/vendor-eap-ig-device.patch
 pip install ./vendor/MIB-circuit-track/EAP-IG ./vendor/MIB-circuit-track
 
-python src/attribute_warm_start.py            # about 25 minutes on a laptop CPU
-python src/check_fast_eval.py
-python src/run_card.py --seed 0               # about 4 hours per seed on a laptop CPU
-sh src/run_seeds.sh                           # seeds 1 and 2, with their analyses
-python src/split_reversals.py --seed 0        # and the other seed-0 analyses in the table
-python src/near_start_split.py
-python src/switch_off.py
-python src/edge_along_path.py
-python src/loss_or_model.py
-python writeup/page/build.py                  # needs paper/2612.35760.txt (pdftotext of the arXiv PDF)
 ```
+
+Then everything else is one pipeline (the `Makefile`), which builds what is missing or out of date:
+
+```sh
+make results       # every results file: the attribution (about 25 minutes), the three searches (about 4 hours each
+                   # on a laptop CPU), and the analyses (minutes each)
+make page          # writeup/page/index.html; needs paper/2612.35760.txt, a pdftotext copy of the arXiv PDF
+make video PATTERNBOOK=/path/to/patternbook   # the video, tall and wide, filmed and checked (needs node, ffmpeg)
+make metadata      # results/metadata.json: versions, revisions, fingerprints and the timestamped events
+```
+
+A search or analysis result is a record of a run: `make` builds it when it is missing, never because its script
+changed, so an edit can't start a 4-hour search. To rerun one on purpose: `make -B results/<file>`. The page, the
+video's data and the metadata are rebuilt whenever what they read changes. Every number on the page is read from a
+results file by `writeup/page/build.py`, and every number in the video by `writeup/video/data.py`.
 
 ## Known limits
 
