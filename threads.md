@@ -116,15 +116,15 @@ Open questions this check raised. One line each; the card in CARD.md is the only
 
 ### T-015 · Is GPT-2's circuit additive on the signed logit difference, so that an attribution ranking on it would hold up?
 
-**Status:** open
+**Status:** answered
 **Parent:** T-014
 **Opened:** 2026-12-30
 **Question:** The paper concludes edges have no context-free values from the loss; if the swaps' effects on each prompt's signed logit difference stay close along the path, a ranking on the signed quantity, with the absolute value handled at the end, might work where the paper says attribution cannot (the replay of E-009 on the signed effects, all replayable swaps, not only reversals).
-**Answer:** —
+**Answer:** No for the late swaps, [E-010]: a ranking made once on the per-prompt signed effect, scored at the current circuit, predicts the gains of the first 60 swaps at 0.65 (the paper's statistic 0.32) but of later swaps at 0.26 (0.04); the effects themselves change late in the search.
 
 ### T-016 · Does the same hold in the paper's own setting, Qwen-2.5-0.5B at 0.1%?
 
-**Status:** open
+**Status:** parked (2026-12-31: the user chose to stop spending time on this paper; resume with a GPU or NDIF and their OK, running src/loss_or_model.py and src/signed_ranking.py on a Qwen-2.5-0.5B run at 0.1%)
 **Parent:** T-014
 **Opened:** 2026-12-30
 **Question:** All of E-009 is GPT-2 at 0.5%; the paper's 14% may sit on a circuit that starts nearer the full model's value, so the split could come out differently there (needs a GPU or NDIF, and the user's OK for NDIF).

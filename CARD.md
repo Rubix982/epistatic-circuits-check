@@ -349,3 +349,62 @@ prompts above). We claim most of the reversal comes from where the circuit sits 
 full model's logit difference; for about half of the reversals (43 of 81) the swap still does
 much the same thing where kept. The addition-driven reversals (7% of the swing) are not clearly
 either. Details in `NOTEBOOK.md` (E-009) and `results/loss_or_model.json`.
+
+---
+
+## E-010 · Measured once at the start, does what a swap does to each prompt predict its gain where it was kept?
+
+**Status:** closed 2026-12-31 21:59 · fails: C 0.26 [0.00, 0.48] on the 80 swaps 60 or more in (A 0.04); 0.65 on the first 60 (A 0.32)
+**Opened:** 2026-12-31 21:30
+**From:** thread T-015 · time-boxed: one run of about 30 minutes, then the card closes either way
+
+**1. Where we are.**
+For the 81 strict reversals, moving each swap's own per-prompt effect from the start to the
+circuit where it was kept reproduces 90% of the summed swing (61% the other order) (E-009).
+The paper's statistic, the rank correlation between a swap's gain at the start and its gain
+where kept, is 0.10, 0.10 and −0.17 in our three seeds for swaps 60 or more in.
+
+**2. What we are doing.**
+Run `src/signed_ranking.py`: for all 197 replayable swaps of the three seeds, score the start
+S0, S0 with the swap, the circuit it was kept on (K) and K with the swap, keeping each
+prompt's logit difference. Report three Spearman correlations across swaps, pooled over the
+seeds, for all swaps and for swaps 60 or more in, with bootstrap intervals:
+- **A**, the paper's: gain at the start against gain where kept;
+- **B**, signed: the swap's mean change in logit difference at the start against where kept;
+- **C**, rank once and score at the end: the gain the start's per-prompt effect would give at
+  K (K's own logit differences, the start's effect added) against the gain where kept.
+
+**3. Why.**
+The paper concludes that edges have no context-free values, so a ranking computed once can't
+be trusted. If C stays high where A falls, a ranking on what the swap does to the logit
+difference, with the absolute value applied at the circuit's current position, would hold up.
+Unknown now, because E-009 measured only the reversals, and summed swings, not rankings.
+
+**4. What is affected.**
+The page's limits line ("the rest may be real dependence"), thread T-015, and what the writeup
+can say about attribution. No earlier number changes: this reads the same runs and adds scorings.
+
+**5. Conclusion.**
+On the swaps 60 or more in, pooled:
+- **If** C is 0.7 or more → we claim that on GPT-2 IOI, what a swap does to each prompt's
+  logit difference, measured once at the start, predicts its gain 60 or more swaps later at
+  that correlation, against A for the paper's statistic on the same swaps. Ranking once holds
+  up if the ranking is on the signed effect and the score is applied at the end.
+- **If not**: C is 0.4 or less → we claim the per-prompt effects themselves change along
+  the search, so ranking once fails on GPT-2 even with the score applied at the end, and the
+  paper's conclusion about attribution stands beyond the loss. Between 0.4 and 0.7, report A,
+  B and C with their intervals, and claim neither.
+
+**6. If not done.**
+The writeup's most useful implication (rank on the signed quantity) stays an untested guess,
+and the page can only say what the paper got wrong, not what would work.
+
+**Closed (2026-12-31, 21:59).** The "fails" branch. On the 80 swaps 60 or more in, the start's
+per-prompt effect scored at the circuit where each swap was kept correlates with the real gain
+at 0.26 (bootstrap 95% interval 0.00 to 0.48), against 0.04 for the paper's statistic on the same
+swaps; the mean signed effect keeps its order better (0.59). On the 117 earlier swaps the same
+numbers are 0.65, 0.32 and 0.71. We claim that a ranking made once does not hold up late in the
+search on GPT-2, even on the signed effect: the per-prompt effects themselves change (median
+correlation across prompts 0.78 early, 0.52 late). The interval reaches into the middle zone,
+so the claim rests on the point estimate. Details in `NOTEBOOK.md` (E-010) and
+`results/signed_ranking.json`.
