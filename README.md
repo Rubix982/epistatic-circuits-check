@@ -6,6 +6,8 @@ search kept on the circuit it started from, find that some make it worse, and co
 have context-free values". They measure that only in Qwen-2.5-0.5B. This repository runs the same search and the
 same replay on GPT-2 small (the IOI task, MIB's benchmark, circuits of 162 edges, 0.5% of the model), three seeds.
 
+https://github.com/user-attachments/assets/ee07b7a7-9b87-45c1-aaf2-c8c2f6fc07c4
+
 What it found:
 
 - **The search reproduces.** Held-out faithfulness rises from 0.525 to 0.911, 0.929 and 0.925 (the paper: 0.53 to
