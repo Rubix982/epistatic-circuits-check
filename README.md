@@ -50,6 +50,7 @@ happened, including the claims that had to be corrected. `threads.md` lists the 
 | `src/score_test11.py` | Scores Test 11's three predictions on every seed | `results/test11.json` |
 | `src/paths_to_107.py` | Which deletions timed by E-007 have a path into head 10.7 before swap 7 | `results/paths_to_107_seed0.json` |
 | `src/collect_metadata.py` | Versions, revisions, file fingerprints and the event log in one file | `results/metadata.json` |
+| `src/log_event.py` | Adds one event to the log with the time from the clock (and, for expectations, the file's hash), and prints the same stamp for the card | `results/events.jsonl` |
 | `writeup/page/build.py` | Builds the page from the results files, checking the paper's quotes against its text | `writeup/page/index.html` |
 | `writeup/video/data.py` | The video's data: the 1,000 sentences around the full model's answer for the circuits it shows, the sentence it follows, and GPT-2 small's graph (which node each of the 32,491 connections runs from and to) for the 3D model | `writeup/video/data.js` |
 | `writeup/video/make.sh` | Films the video (`index.html`), tall and wide, with patternbook's checks (including its plain-story check of the narration), its poster frames, and a copy under GitHub's 10 MB upload limit for the README | `writeup/video/out/` |
