@@ -422,3 +422,32 @@ S_29). After about swap 145 it falls to between −0.12 and −0.20: removing th
 the circuit, so late in seed 2 the edge does work.
 Neither surprise happened. Seed 2 left no large gain untaken: after S_6 there was nothing to take.
 Not expected: the six-step fall, and the late turn to useful.
+
+---
+
+## Test 16 · Does a ranking measured once at the start hold up, on the signed effect? (card E-010, thread T-015)
+
+*Written 2026-12-31, 21:30, before any of these circuits were scored, after E-009.*
+
+**Want:** to know whether connections can be ranked once after all, if the ranking is on what a
+swap does to each prompt's logit difference and the loss's absolute value is applied at the
+circuit's current position, instead of on the loss gain the paper ranks by.
+**Expected:** C clearly above A, but not at 0.7. E-009 says the loss explains most of the
+reversals' swing, and 25 of the 81 reversals lower the logit difference at the start but not
+where kept. Late in the search additions carry all the gain, and an added edge does nothing
+when its downstream path is missing, which is more likely at the start than at K. Those are
+real changes in the effect, and the loss cannot explain them. Forecast for C on the swaps
+60 or more in: 0.7 or more about 25%, between 0.4 and 0.7 about 45%, 0.4 or less about 30%.
+B above A with about 80% confidence.
+**Would surprise us:** C below A, or B above 0.9.
+
+**Outcome (2026-12-31, 21:59):** the "fails" branch, which we gave about 30%; we had put the
+middle zone most likely. On the 80 swaps 60 or more in: C 0.26 (bootstrap 95% interval 0.00 to
+0.48), A 0.04, B 0.59. (C: the start's per-prompt effect scored on the circuit where the swap was kept,
+against the gain there; A: the paper's statistic, gain at the start against gain where kept; B: the
+mean change in logit difference at the start against where kept; all Spearman correlations across
+swaps.) On the 117 earlier swaps: C 0.65, A 0.32, B 0.71. B is above A, as
+expected. The reason we gave did not hold up: only 7 of the 80 late swaps change nothing at the
+start, carrying 2% of the gain, and without them C is 0.31. The per-prompt effects change late
+in the search (median correlation across prompts 0.52, against 0.78 early). Neither surprise
+happened.

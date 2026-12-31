@@ -20,7 +20,7 @@ per_seed = run_seed reversal_wiring_seed split_reversals_seed split_all_swaps_se
 RESULTS := $(R)/eap_ig_inputs_gpt2_ioi.json $(R)/check_fast_eval.json \
 	$(foreach s,$(SEEDS),$(foreach f,$(per_seed),$(R)/$(f)$(s).json)) \
 	$(R)/near_start_split_seed0.json $(R)/switch_off_seed0.json $(R)/edge_along_path.json \
-	$(R)/loss_or_model.json $(R)/test11.json $(R)/paths_to_107_seed0.json
+	$(R)/loss_or_model.json $(R)/signed_ranking.json $(R)/test11.json $(R)/paths_to_107_seed0.json
 
 .PHONY: all results page video metadata
 all: results page writeup/video/data.js
@@ -51,13 +51,15 @@ $(R)/edge_along_path.json: | $(foreach s,$(SEEDS),$(R)/run_seed$(s).json)
 	$(PY) -u src/edge_along_path.py > $(R)/edge_along_path.log 2>&1
 $(R)/loss_or_model.json: | $(foreach s,$(SEEDS),$(R)/run_seed$(s).json $(R)/split_reversals_seed$(s).json)
 	$(PY) -u src/loss_or_model.py > $(R)/loss_or_model.log 2>&1
+$(R)/signed_ranking.json: | $(foreach s,$(SEEDS),$(R)/run_seed$(s).json)
+	$(PY) -u src/signed_ranking.py > $(R)/signed_ranking.log 2>&1
 
 # ---- derived: rebuilt whenever what they read changes (seconds) ----
 $(R)/test11.json: src/score_test11.py $(foreach s,$(SEEDS),$(R)/run_seed$(s).json $(R)/split_all_swaps_seed$(s).json $(R)/deleted_edge_signs_seed$(s).json)
 	$(PY) src/score_test11.py
 $(R)/paths_to_107_seed0.json: src/paths_to_107.py $(R)/run_seed0.json $(R)/switch_off_seed0.json
 	$(PY) src/paths_to_107.py
-writeup/page/index.html: writeup/page/build.py writeup/page/template.html $(RESULTS) paper/2612.35760.txt
+writeup/page/index.html: writeup/page/build.py writeup/page/template.html $(RESULTS) paper/2612.35760.txt EXPECTATIONS.md $(R)/events.jsonl
 	$(PY) writeup/page/build.py
 writeup/video/data.js: writeup/video/data.py $(R)/loss_or_model.json $(R)/run_seed0.json $(foreach s,$(SEEDS),$(R)/run_seed$(s).json)
 	$(PY) writeup/video/data.py

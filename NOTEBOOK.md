@@ -578,6 +578,48 @@ reversals the swap's effect on the model's output barely changed. Not tested: wh
 holds in the paper's Qwen setting (T-016), and whether a ranking on the signed logit
 difference would hold up (T-015).
 
+### E-010: does a ranking made once at the start hold up, on the signed effect? (21:30–21:59, 31 December)
+
+Card E-010, from thread T-015, time-boxed to one run. Test 16 was written first (21:30; its
+hash is in `results/events.jsonl`). `src/signed_ranking.py` → `results/signed_ranking.json`.
+484 scorings, 1,709 s; the start effects and kept gains it rebuilds match the run's to within
+5e-7.
+
+**Why the question.** E-009 measured the 81 reversals' summed swing. The paper's conclusion is
+about ranking: an edge has no context-free value, so a ranking made once can't be trusted. If
+the swaps' effects on each prompt's logit difference stayed put, a ranking made once on that
+signed effect, with the loss applied at the circuit's current position, would hold up where the
+paper's statistic does not.
+
+**Observed.** Spearman correlations across the 197 replayable swaps of the three seeds, with
+bootstrap 95% intervals (A: gain at the start against gain where kept, the paper's statistic;
+B: mean change in logit difference at the start against where kept; C: the start's per-prompt
+effect scored on the circuit where the swap was kept, against the gain there):
+
+- Swaps 60 or more in (80): A 0.04 [−0.20, 0.28], B 0.59 [0.37, 0.74], C 0.26 [0.00, 0.48].
+  By seed, C is 0.49, −0.21 and 0.30 (34, 19 and 27 swaps).
+- Swaps before 60 (117): A 0.32 [0.13, 0.48], B 0.71 [0.56, 0.85], C 0.65 [0.50, 0.77].
+- All 197: A 0.20, B 0.67, C 0.55.
+- Across prompts, the median correlation between a swap's effect at the start and where kept
+  is 0.78 for the early swaps and 0.52 for the late ones (swaps that change nothing at the
+  start left out).
+- Seen after the result: 7 of the 80 late swaps change nothing at the start (every one adds an
+  edge) and carry 2% of the late swaps' summed gain. Without them C is 0.31.
+
+**Interpreted.** Scoring the start's effect at the circuit's current position does better than
+the paper's statistic everywhere (0.65 against 0.32 early, 0.26 against 0.04 late), so part of
+what the paper's statistic loses is the loss. But late in the search the per-prompt effects
+themselves change: the order of the mean effects survives moderately (B 0.59), while the
+pattern across prompts, which decides the gain near the full model's value, does not. The
+missing-path explanation written in Test 16 accounts for little of it (7 swaps, 2% of the gain).
+
+**Concluded.** E-010 closes on the "fails" branch: C on the swaps 60 or more in is 0.26, below
+the 0.4 written first, though its interval reaches 0.48. A ranking made once at the start, even
+on the signed effect and scored at the current circuit, does not predict the late swaps' gains.
+For those swaps the paper's conclusion about ranking holds on GPT-2 beyond the loss. For the
+first 60 swaps it holds up fairly well (0.65). E-009's reading stands for the reversals'
+summed swing; it does not extend to ranking every swap.
+
 ### Deviations from the paper
 
 - Our scorer instead of MIB's `evaluate_graph`; checked equal to within 3e-5.

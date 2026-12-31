@@ -291,7 +291,7 @@ for m in re.finditer(r"^## Test (\d+) · (.+?)\n(.*?)(?=^## |\Z)", exp_text, re.
 CHIPS = {1: "as expected", 2: "as expected", 3: "as expected", 4: "surprised us", 5: "not as expected",
          6: "partly", 7: "as expected", 8: "surprised us", 9: "not as expected", 10: "as expected",
          11: "surprised us", 12: "not as expected", 13: "as expected", 14: "not as expected",
-         15: "as expected"}
+         15: "as expected", 16: "not as expected"}
 for t in tests:
     t["chip"] = CHIPS.get(t["n"], "pending") if t["outcome"] else "pending"
     if t["chip"] == "pending" and t["outcome"]:
@@ -344,6 +344,16 @@ numbers.update({
     "h_neg_del": round(100 * _signs0["summary"]["negative_share_deleted"]), "h_neg_start": round(100 * _signs0["summary"]["negative_share_start"]),
     "h_t11_s0": round(100 * next(x for x in _t11["seeds"] if x["seed"] == 0)["p2"]["all_negative_share"]),
     "h_paths": _paths["summary"]["with_path"], "h_paths_n": _paths["summary"]["edges"],
+})
+# Card E-010: a ranking made once at the start, on the per-prompt signed effect, scored where each swap was kept.
+_e010 = load("signed_ranking.json")
+if _e010 is None:
+    raise SystemExit("E-010 (results/signed_ranking.json) missing: the limits cite it")
+_late, _early = _e010["summary"]["by_group"]["late"], _e010["summary"]["by_group"]["early"]
+numbers.update({
+    "e10_early_n": _early["n"], "e10_c_early": f2(_early["C"]["rho"]), "e10_a_early": f2(_early["A"]["rho"]),
+    "e10_late_n": _late["n"], "e10_c_late": f2(_late["C"]["rho"]), "e10_a_late": f2(_late["A"]["rho"]),
+    "e10_c_lo": f2(_late["C"]["ci_low"]), "e10_c_hi": f2(_late["C"]["ci_high"]),
 })
 for i, f in enumerate(findings, 1):
     numbers[f"F{i}"] = f

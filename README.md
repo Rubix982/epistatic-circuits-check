@@ -44,6 +44,7 @@ happened, including the claims that had to be corrected. `threads.md` lists the 
 | `src/switch_off.py` | When each reversed deletion stopped costing, along seed 0's path (E-007) | `results/switch_off_seed0.json` |
 | `src/edge_along_path.py` | The value of head 10.7's two lines along each seed's path (E-008) | `results/edge_along_path.json` |
 | `src/loss_or_model.py` | Splits each reversal into the part the loss explains and the rest (E-009) | `results/loss_or_model.json` |
+| `src/signed_ranking.py` | Whether a ranking made once at the start, on each swap's per-prompt effect, predicts its gain where kept (E-010) | `results/signed_ranking.json` |
 | `src/score_test11.py` | Scores Test 11's three predictions on every seed | `results/test11.json` |
 | `src/paths_to_107.py` | Which deletions timed by E-007 have a path into head 10.7 before swap 7 | `results/paths_to_107_seed0.json` |
 | `src/collect_metadata.py` | Versions, revisions, file fingerprints and the event log in one file | `results/metadata.json` |

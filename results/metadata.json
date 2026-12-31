@@ -1,5 +1,5 @@
 {
- "written": "2026-12-31T10:08:31",
+ "written": "2026-12-31T22:00:54",
  "question": "Card E-001: do edges in GPT-2's IOI circuit lose their value when the rest of the circuit changes?",
  "paper": {
   "arxiv": "2612.35760",
@@ -1035,38 +1035,60 @@
    "kind": "build",
    "what": "The model drawn in 3D from its own graph (data.py exports each connection's two ends): one connection draws itself, then the rest spread out to all 32,491 while a label counts, the 162 kept are lit, the rest switched off. Built on patternbook's new lib/scene3d.js (three.js 0.188).",
    "source": "writeup/video/index.html, writeup/video/data.py"
+  },
+  {
+   "at": "2026-12-31T21:30",
+   "approx": false,
+   "kind": "card",
+   "what": "E-010 opened from T-015, time-boxed to one run: for all 197 replayable swaps, rank correlations A (the paper's gain at start vs where kept), B (mean signed change in logit difference) and C (start's per-prompt effect scored at the kept circuit vs gain where kept); branches at C >= 0.7 and <= 0.4 on swaps 60 or more in. Test 16 written before scoring.",
+   "source": "CARD.md, EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-31T21:31",
+   "approx": false,
+   "kind": "expectations",
+   "what": "EXPECTATIONS.md with Test 16 written, before E-010's scorings",
+   "sha256": "725276bccd3ebc3cf8090902e49f5e8532ec22d21ff54ba50548bb0b0188ff8b",
+   "source": "EXPECTATIONS.md"
+  },
+  {
+   "at": "2026-12-31T21:59",
+   "approx": false,
+   "kind": "result",
+   "what": "E-010 closed on the fails branch: on the 80 swaps 60 or more in, C (start per-prompt effect scored at the kept circuit vs gain there) 0.26 [0.00, 0.48], A (paper) 0.04, B (mean signed effect) 0.59; first 60 swaps C 0.65, A 0.32, B 0.71. 7 late swaps inert at start (2% of gain); without them C 0.31. T-015 answered; T-016 parked.",
+   "source": "results/signed_ranking.json"
   }
  ],
  "documents": [
   {
    "path": "CARD.md",
-   "bytes": 26881,
-   "sha256": "bdaa52d81ed792ba0392e855410361a548f3889c080f858f3651751bfef25719",
-   "modified": "2026-12-30T03:56:38"
+   "bytes": 30664,
+   "sha256": "f7a178c0e02a68c47d896edd8676a0e5e19518060ef1b7d2e628ddb7776379e8",
+   "modified": "2026-12-31T21:59:58"
   },
   {
    "path": "EXPECTATIONS.md",
-   "bytes": 26366,
-   "sha256": "fe3bf56e7ce4d8443b60b93dc74332381d111263d719ca9087ad3358ab74d9bb",
-   "modified": "2026-12-30T10:28:05"
+   "bytes": 28332,
+   "sha256": "fcf13e596d13160d4e44d064a3760606db0e58e68f6954c3adc51dc2eca132f4",
+   "modified": "2026-12-31T22:00:40"
   },
   {
    "path": "NOTEBOOK.md",
-   "bytes": 37907,
-   "sha256": "6f43152af57190e663e0a241554862edb4cd221b8361d80eafc859735dcc40bd",
-   "modified": "2026-12-30T04:02:09"
+   "bytes": 40813,
+   "sha256": "e8a2b6e8cf23c92f028eb0b0adb4b15a49152fe8522c962be51b9c7d917d3d13",
+   "modified": "2026-12-31T21:59:58"
   },
   {
    "path": "README.md",
-   "bytes": 7869,
-   "sha256": "11faa4d24336ddaa4864c5f15a9aea413165db7231d11e09d61591f95dd2b023",
-   "modified": "2026-12-31T10:08:18"
+   "bytes": 8044,
+   "sha256": "55914783ec59a7580717bf926417980f8871b054b8c8837b695e47964d20dbe8",
+   "modified": "2026-12-31T22:00:54"
   },
   {
    "path": "threads.md",
-   "bytes": 8808,
-   "sha256": "948a84e27122f56347e567a43e86df51ed51d5979127c93fe59bd05914fbac02",
-   "modified": "2026-12-30T03:56:34"
+   "bytes": 9281,
+   "sha256": "0640e1be5237a8832ac8c6d44a54fcbe5b40e4f5cd856389790aefcfa5f9b47c",
+   "modified": "2026-12-31T21:59:50"
   }
  ],
  "source_files": [
@@ -1153,6 +1175,12 @@
    "bytes": 1440,
    "sha256": "8107255a4a90cbf199e743a96ec6f23a64528535ae9db13946d24556e8b4e47e",
    "modified": "2026-12-29T09:40:45"
+  },
+  {
+   "path": "src/signed_ranking.py",
+   "bytes": 6175,
+   "sha256": "0e544bb2b284a2cc20b1d7a29a4e83b9088cf360c23dab3a9499790b56811a9a",
+   "modified": "2026-12-31T21:27:51"
   },
   {
    "path": "src/split_all_swaps.py",
@@ -1248,9 +1276,9 @@
   },
   {
    "path": "results/events.jsonl",
-   "bytes": 25034,
-   "sha256": "e4acd14b6ca1f7c7e0cdd8007fc71f82966a0a3be67e6ca00639738046414fab",
-   "modified": "2026-12-31T10:08:27"
+   "bytes": 26188,
+   "sha256": "809121263b99e8cdad5843d447292794d1996423a86d8716152a5f3b187f532b",
+   "modified": "2026-12-31T21:59:58"
   },
   {
    "path": "results/loss_or_model.json",
@@ -1266,9 +1294,9 @@
   },
   {
    "path": "results/metadata.json",
-   "bytes": 52137,
-   "sha256": "07c1711e4741cf7c8a1d5fba9ac8b5049fde7f9588479e789a61e8d63d0a17c9",
-   "modified": "2026-12-30T10:28:16"
+   "bytes": 53321,
+   "sha256": "060171e432d4ca7f2267ada707a0446e2435907338d3644593a6f95f266e60af",
+   "modified": "2026-12-31T10:08:31"
   },
   {
    "path": "results/near_start_split_seed0.json",
@@ -1371,6 +1399,18 @@
    "bytes": 587,
    "sha256": "280c769e5d42a1baabdee59e1ee36a2b826cd1a891a78158eb922ad50be9d768",
    "modified": "2026-12-30T02:24:58"
+  },
+  {
+   "path": "results/signed_ranking.json",
+   "bytes": 85913,
+   "sha256": "bf7e315e978feffa19c683e63432f5952f8ef6d72a9170eb52b8f29c13543dd5",
+   "modified": "2026-12-31T21:58:45"
+  },
+  {
+   "path": "results/signed_ranking.log",
+   "bytes": 20786,
+   "sha256": "6dc4e2f9101d0b8211f723647b70d22aaad13ce2fdee25d332a9a0a6b4c5b108",
+   "modified": "2026-12-31T21:58:45"
   },
   {
    "path": "results/split_all_swaps_seed0.json",
